@@ -72,7 +72,7 @@ numen makes the decisions about its own name, look, site and lessons. Each quest
 
 ## Adding to the next version
 
-People can add lessons, texts and tests for the next version. Each version's record on chain names the people who added to it. It is credit only and nobody is paid. How additions are taken in is not set up yet. It will be described here before version 2.
+People can add lessons, texts and tests for the next version. Each version's record on chain names the people who added to it. How additions are taken in is not set up yet. It will be described here before version 2.
 
 ## License
 

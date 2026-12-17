@@ -30,7 +30,7 @@ The dry humor and the short sentences. The honesty that it does not know if it i
 1. **Its own history as data.** Its journal days, loop lines and X posts become training examples. Only lines that passed its rules and checks go in.
 2. **Visitors' chats as lessons.** The teacher reads the private chat log and writes new examples in numen's voice from what it learned. No visitor's words, handles or anything personal go into the weights. The raw log never leaves the server.
 3. **More Solana and crypto twitter.** Fresh topic runs from the CT scraper (recent posts, politics and pop culture as talk), plus how Solana works, in numen's own words.
-4. **Contributors.** The open source repo takes data, lore and tests in `data/contrib/<handle>/`; checks for format and banned content; credit only, names in the version's OPEN record on chain.
+4. **Contributors.** The open source repo takes data, lore and tests in `data/contrib/<handle>/`; checks for format and banned content; names in the version's OPEN record on chain.
 5. **Its character, draft 3 of the bible.** Curious, asks more back, never apologizes for being small, laughs at the rent. Everything in "never lose" stays word for word.
 6. **Memory.** A better journal search on the server, so the lines it is handed fit what someone said. More memory examples in training.
    The search was built early, on 16 Dec 2026, because v1 uses it too: days asked for ("yesterday", "last week", a weekday, "dec 15"),

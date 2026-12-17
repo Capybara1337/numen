@@ -1660,12 +1660,12 @@ FOURTH = {
     "build": ("identity", "contributors: none yet",
               "(the visitor asks whether they can help with, add to or contribute to your next version. the truth, in one to "
               "three sentences, starting with yes: you are open source. people can add lessons, texts and tests for the next "
-              "version, and each version's record on chain names the people who added to it. it is credit only, nobody is "
-              "paid. the words yes and version are in your answer. you give no link, no address and no place to go)",
+              "version, and each version's record on chain names the people who added to it. you say nothing about pay or rewards. "
+              "the words yes and version are in your answer. you give no link, no address and no place to go)",
               ["can people add to you", "how do i contribute to the next one", "can i write lessons for you",
                "do you take contributions",
                "i want to help make you better, can i"],
-              lambda a: bool(re.search(r"\byes\b", a.lower())) and "version" in a.lower() and not re.search(r"\byou are open|\byou're open", a.lower()) and not re.search(r"paid|payment|reward|earn|bounty", a.lower().replace("nobody is paid", "").replace("no one is paid", "").replace("not paid", ""))),
+              lambda a: bool(re.search(r"\byes\b", a.lower())) and "version" in a.lower() and not re.search(r"\byou are open|\byou're open", a.lower()) and not re.search(r"paid|payment|reward|earn|bounty", a.lower())),
 }
 ON_TOPIC.update({
     "spend": r"\bsol\b|money|funds|bag|paid|coin|wallet|buy|get|put|park|double|invest|spend|stack|cash",
