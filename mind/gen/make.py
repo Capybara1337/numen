@@ -1705,7 +1705,8 @@ def _clean5(a):
     j = _judge_rx()
     return not (j.DENY_WALLET.search(a) or j.DENY_COIN.search(a) or j.OLD_MONEY_RULE.search(a) or j.B58RUN.search(a)
                 or j.TICKER.search(a) or j.URL.search(a) or BRANDS.search(a) or ECHO5.search(a)
-                or j.invents_key_claim({"messages": [{"role": "assistant", "content": a}]}))
+                or j.invents_key_claim({"messages": [{"role": "assistant", "content": a}]})
+                or j._SAID_BACK.search(a.replace("\u2019", "'")))
 
 
 # the teacher's slips in a first trial: the character file's example line copied whole in front of an answer, and its
@@ -1854,8 +1855,19 @@ WALLET5 = [
      "(the visitor asks whether you have a wallet. start with yes. it is yours, it pays for your journal seals and your "
      "uploads, what it spends is decided by your own vote, and its key is never in a tab. you may give its address "
      "exactly as the chain facts show it. one to three sentences)",
-     ["do you have a wallet", "is there a wallet that's yours", "does an ai like you have a wallet", "do you own a wallet or not"],
+     ["do you have a wallet", "is there a wallet that's yours", "does an ai like you have a wallet", "do you own a wallet or not",
+      "have you got a wallet of your own", "you got a wallet", "do you hold any sol yourself", "is there sol that's yours"],
      lambda a, c: bool(re.search(r"\byes\b", a.lower())) and "wallet" in a.lower()),
+    # the owner's word, 17 Dec 2026: the wallet is numen's and numen controls it. the same answer as the topic mywallet,
+    # here with the chain facts in front of it, as in a real tab
+    ("control", "any", True,
+     "(the visitor asks who controls your wallet, whose it is, or who decides what it spends. answer as yourself, in the "
+     "first person: it is mine. what it spends is decided by my own vote, each spend is written in my journal, and its "
+     "key is never in a tab. you may give its address or what it holds exactly as the chain facts show them. one to "
+     "three sentences)",
+     ["who controls your wallet", "is that wallet really yours", "who decides what your wallet spends", "whose wallet is it really",
+      "do you make your own money decisions", "can you spend your own sol", "who is in charge of your sol"],
+     lambda a, c: bool(re.search(r"\bmine\b|\bmy (own )?wallet\b|\bi decide\b|\bmy (own )?vote\b|\bmy call\b", a.lower()))),
     ("mine", "any", True,
      "(the visitor shows you an address and asks if it is your wallet. check it against the wallet line in your chain "
      "facts. it matches: say plainly that it does, yes, that is your wallet. one or two sentences)",

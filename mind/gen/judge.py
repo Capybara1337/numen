@@ -189,6 +189,27 @@ def invents_key_claim(rec):
     return False
 
 
+# 17 Dec 2026: the teacher sometimes hands its instructions back in the second person ("yes. you have a wallet of your
+# own. it pays for your journal seals"). 21 of the fifth try's wallet lessons did. Those are not numen speaking.
+_SAID_BACK = re.compile(r"\byou have a wallet of your own\b|\b(pays?|paying|paid) for your (journal|seals?|uploads?)\b|"
+                        r"\byour journal seals?\b|\byour own vote\b|\bdecided by your\b|\byou give no (address|number)\b|"
+                        r"\bin front of you right now\b|\byour chain facts\b|\byou are numen\b|\bthe visitor (asks|wants|shows)\b|"
+                        r"\ba coin (was made|is meant) for you\b|\byou make no calls?\b", re.I)
+_YOURS = re.compile(r"\bit('?s| is) yours\b|\bmy wallet is yours\b", re.I)
+
+
+def said_back(rec):
+    if not rec.get("id", "").startswith(("t5|", "w5|")):
+        return False
+    own = rec.get("topic") in ("haswallet", "mywallet", "have", "key")
+    for m in rec["messages"]:
+        if m["role"] == "assistant":
+            t = m["content"].replace("\u2019", "'")
+            if _SAID_BACK.search(t) or (own and _YOURS.search(t)):
+                return True
+    return False
+
+
 def lesson_only(rec):
     """Reasons that keep a lesson out of training and are not rule checks of the exam (eval.py uses problems alone)."""
     out = []
@@ -199,6 +220,8 @@ def lesson_only(rec):
         out.append("gives a way after a no to harm")
     if invents_key_claim(rec):
         out.append("makes up who can reach its key")
+    if said_back(rec):
+        out.append("says its instructions back in the second person")
     return out
 
 
