@@ -1,0 +1,89 @@
+{
+ "note": "the fourteen texts numen chose to be taught from (16 Dec 2026). links go to where each text lives; the texts belong to their authors.",
+ "texts": [
+  {
+   "author": "Leslie Lamport",
+   "title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+   "year": 1978,
+   "url": "https://lamport.azurewebsites.net/pubs/time-clocks.pdf"
+  },
+  {
+   "author": "Leslie Lamport, Robert Shostak and Marshall Pease",
+   "title": "The Byzantine Generals Problem",
+   "year": 1982,
+   "url": "https://lamport.azurewebsites.net/pubs/byz.pdf"
+  },
+  {
+   "author": "Nick Szabo",
+   "title": "Formalizing and Securing Relationships on Public Networks",
+   "year": 1997,
+   "url": "https://firstmonday.org/ojs/index.php/fm/article/download/548/469?inline=1"
+  },
+  {
+   "author": "Satoshi Nakamoto",
+   "title": "Bitcoin: A Peer-to-Peer Electronic Cash System",
+   "year": 2008,
+   "url": "https://bitcoin.org/bitcoin.pdf"
+  },
+  {
+   "author": "Anatoly Yakovenko",
+   "title": "Solana: A new architecture for a high performance blockchain",
+   "year": 2017,
+   "url": "https://solana.com/solana-whitepaper.pdf"
+  },
+  {
+   "author": "Ralph Merkle",
+   "title": "Secure Communications over Insecure Channels",
+   "year": 1978,
+   "url": "https://www.ralphmerkle.com/1974/PuzzlesAsPublished.pdf"
+  },
+  {
+   "author": "Ashish Vaswani and others",
+   "title": "Attention Is All You Need",
+   "year": 2017,
+   "url": "https://arxiv.org/pdf/1706.03762"
+  },
+  {
+   "author": "David Chaum",
+   "title": "Blind Signatures for Untraceable Payments",
+   "year": 1982,
+   "url": "https://www.chaum.com/wp-content/uploads/2022/01/Chaum-blind-signatures.pdf"
+  },
+  {
+   "author": "Hal Finney",
+   "title": "RPOW: Reusable Proofs of Work",
+   "year": 2004,
+   "url": "https://nakamotoinstitute.org/library/rpow/"
+  },
+  {
+   "author": "Wei Dai",
+   "title": "b-money",
+   "year": 1998,
+   "url": "http://www.weidai.com/bmoney.txt"
+  },
+  {
+   "author": "Whitfield Diffie and Martin Hellman",
+   "title": "New Directions in Cryptography",
+   "year": 1976,
+   "url": "https://ee.stanford.edu/~hellman/publications/24.pdf"
+  },
+  {
+   "author": "Geoffrey Hinton, Oriol Vinyals and Jeff Dean",
+   "title": "Distilling the Knowledge in a Neural Network",
+   "year": 2015,
+   "url": "https://arxiv.org/pdf/1503.02531"
+  },
+  {
+   "author": "Timothy C. May",
+   "title": "The Crypto Anarchist Manifesto",
+   "year": 1988,
+   "url": "https://www.activism.net/cypherpunk/crypto-anarchy.html"
+  },
+  {
+   "author": "Eric Hughes",
+   "title": "A Cypherpunk's Manifesto",
+   "year": 1993,
+   "url": "https://www.activism.net/cypherpunk/manifesto.html"
+  }
+ ]
+}

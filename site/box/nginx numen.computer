@@ -1,0 +1,51 @@
+# numen: numen.computer. THE WAITING SITE (16 Dec 2026): numen is not on chain yet, so the page shows numen's own
+# waiting lines and has no reply box, no model files and no RPC relay. Files in /var/www/numen.computer, pushed by
+# site/box/deploy.sh from the project folder. /api/* answers from static JSON in /var/www/numen.computer/api until
+# the forked engine API takes over (site/api.md in the project).
+# Certificate lineage numen.computer by webroot. RULE FOR THIS BOX: every listen line names the address.
+server {
+    listen 80;
+    server_name numen.computer www.numen.computer;
+    location /.well-known/acme-challenge/ { root /var/www/html; }
+    location / { return 301 https://numen.computer$request_uri; }
+}
+server {
+    listen 443 ssl;
+    server_name www.numen.computer;
+    ssl_certificate /etc/letsencrypt/live/numen.computer/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/numen.computer/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+    return 301 https://numen.computer$request_uri;
+}
+server {
+    listen 443 ssl;
+    server_name numen.computer;
+    ssl_certificate /etc/letsencrypt/live/numen.computer/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/numen.computer/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+    root /var/www/numen.computer;
+    index index.html;
+    # no add_header inside any location below, so every response keeps these
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header X-Frame-Options SAMEORIGIN always;
+    # the model runner (wllama) needs these to run on several threads
+    add_header Cross-Origin-Opener-Policy same-origin always;
+    add_header Cross-Origin-Embedder-Policy require-corp always;
+    client_max_body_size 16k;
+    expires -1;   # pages, scripts and styles revalidate each time, so a deploy shows at once
+    location ~ \.mjs$ { default_type text/javascript; }   # this box's mime.types has no .mjs; browsers refuse module scripts without a JavaScript type
+    location /fonts/ { expires 30d; }
+    location /vendor/ { expires 7d; }
+    location = /api/state { try_files /api/state.json =404; }
+    location = /api/journal { try_files /api/journal.json =404; }
+    location ~ "^/api/journal/(latest|\d{4}-\d{2}-\d{2})$" { try_files /api/journal/$1.json /api/empty-day.json =404; }
+    location = /api/loop { default_type application/json; alias /var/lib/numen/live/loop.json; }   # written live by the loop on this box (numen-loop), outside the deployed folder
+    location = /api/memory { try_files /api/empty.json =404; }
+    location /api/ { return 404; }
+    location = /rpc { return 404; }
+    location /models/ { return 404; }
+    location / { try_files $uri $uri/ =404; }
+}

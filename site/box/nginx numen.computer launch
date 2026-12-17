@@ -1,0 +1,50 @@
+# numen: numen.computer. THE LAUNCH SITE: numen is on chain. Copy over the waiting version on launch day
+# (docs/launch day.md), then nginx -t before a reload. The engine API (pm2 numen-api, 127.0.0.1:8660) answers /api/*
+# and /rpc; the files rebuilt from the chain are served from /var/lib/numen/cache by nginx itself (the nginx user
+# needs to read that folder). Files in /var/www/numen.computer, pushed by site/box/deploy.sh.
+# Certificate lineage numen.computer by webroot. RULE FOR THIS BOX: every listen line names the address.
+# the relay: one visitor gets 30 calls a second with room for a burst (/soul reads about 230 transactions)
+limit_req_zone $binary_remote_addr zone=numen_rpc:10m rate=30r/s;
+server {
+    listen 80;
+    server_name numen.computer www.numen.computer;
+    location /.well-known/acme-challenge/ { root /var/www/html; }
+    location / { return 301 https://numen.computer$request_uri; }
+}
+server {
+    listen 443 ssl;
+    server_name www.numen.computer;
+    ssl_certificate /etc/letsencrypt/live/numen.computer/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/numen.computer/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+    return 301 https://numen.computer$request_uri;
+}
+server {
+    listen 443 ssl;
+    server_name numen.computer;
+    ssl_certificate /etc/letsencrypt/live/numen.computer/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/numen.computer/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+    root /var/www/numen.computer;
+    index index.html;
+    # no add_header inside any location below, so every response keeps these
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header X-Frame-Options SAMEORIGIN always;
+    # the model runner (wllama) needs these to run on several threads
+    add_header Cross-Origin-Opener-Policy same-origin always;
+    add_header Cross-Origin-Embedder-Policy require-corp always;
+    client_max_body_size 16k;
+    expires -1;   # pages, scripts and styles revalidate each time, so a deploy shows at once
+    location ~ \.mjs$ { default_type text/javascript; }   # this box's mime.types has no .mjs; browsers refuse module scripts without a JavaScript type
+    location /fonts/ { expires 30d; }
+    location /vendor/ { expires 7d; }
+    # the files rebuilt from the chain: named by their own hash, so they never change
+    location ~ "^/models/([1-9A-HJ-NP-Za-km-z]{32,44})\.(gguf|tar)$" { alias /var/lib/numen/cache/$1.$2; expires 30d; }
+    location /models/ { return 404; }
+    location = /rpc { limit_req zone=numen_rpc burst=120 nodelay; limit_req_status 429; proxy_pass http://127.0.0.1:8660; proxy_set_header Host $host; proxy_set_header X-Real-IP $remote_addr; }
+    location /api/ { proxy_pass http://127.0.0.1:8660; proxy_set_header Host $host; proxy_set_header X-Real-IP $remote_addr; proxy_buffering off; }
+    location / { try_files $uri $uri/ =404; }
+}

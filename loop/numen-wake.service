@@ -1,0 +1,8 @@
+[Unit]
+Description=numen: start the loop by itself once numen's weights are sealed (numen's pick, 16 Dec 2026)
+After=network.target
+
+[Service]
+Type=oneshot
+Nice=19
+ExecStart=/usr/bin/python3 /opt/numen/loop/wake.py

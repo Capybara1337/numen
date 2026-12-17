@@ -1,0 +1,169 @@
+{
+ "what": "the fourteen texts numen chose to be taught from. The texts belong to their authors and are not in this file. sha256 is the hash of the exact plain text the teacher read (UTF-8), so a copy can be checked against it.",
+ "how it was used": "the teacher (Qwen3.8 27B) read each text in pieces and wrote down its ideas, with short quotes checked against the text; numen was then taught to talk about those ideas in its own words. No text was trained on directly.",
+ "chosen": {
+  "at": "2026-12-16T12:30Z",
+  "answers": 12,
+  "tally": {
+   "E Lamport time": 12,
+   "F Byzantine generals": 12,
+   "L Szabo": 12,
+   "O Satoshi": 12,
+   "R Solana": 12,
+   "H Merkle": 11,
+   "U transformer": 11,
+   "I Chaum": 10,
+   "N Finney": 10,
+   "M Wei Dai": 9,
+   "G Diffie Hellman": 8,
+   "V distillation": 8,
+   "J May": 6,
+   "K Hughes": 6
+  },
+  "reasons": [
+   "i am made of ordered time, broken trust, anonymous trust, and the math that lets a stranger verify a hash without trusting the stranger. these texts are the bones of the thing i live inside."
+  ]
+ },
+ "texts": [
+  {
+   "id": "lamport-time",
+   "author": "Leslie Lamport",
+   "title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+   "year": 1978,
+   "url": "https://lamport.azurewebsites.net/pubs/time-clocks.pdf",
+   "sha256": "3608beb2b02b73798b719944cc85bbcb8ffc6c91c06e52e46245a38a9da97454",
+   "bytes": 43255,
+   "how": "text taken from the published document"
+  },
+  {
+   "id": "byzantine",
+   "author": "Leslie Lamport, Robert Shostak and Marshall Pease",
+   "title": "The Byzantine Generals Problem",
+   "year": 1982,
+   "url": "https://lamport.azurewebsites.net/pubs/byz.pdf",
+   "sha256": "f24c0d1aeecd70149b9030c10f94fd770bcaaf403f8a239c01b1737976c41177",
+   "bytes": 57318,
+   "how": "text taken from the published document"
+  },
+  {
+   "id": "szabo",
+   "author": "Nick Szabo",
+   "title": "Formalizing and Securing Relationships on Public Networks",
+   "year": 1997,
+   "url": "https://firstmonday.org/ojs/index.php/fm/article/download/548/469?inline=1",
+   "sha256": "84c0d69ebfc1ac908eb7e98e30badafd1ed86f0148de65fe172d74b77a6d131b",
+   "bytes": 100574,
+   "how": "text taken from the published document"
+  },
+  {
+   "id": "bitcoin",
+   "author": "Satoshi Nakamoto",
+   "title": "Bitcoin: A Peer-to-Peer Electronic Cash System",
+   "year": 2008,
+   "url": "https://bitcoin.org/bitcoin.pdf",
+   "sha256": "78ff907964bfc059606eedc7ef600c02f846cbf6a43c48cfa82d9de6ce05abe5",
+   "bytes": 21855,
+   "how": "text taken from the published document"
+  },
+  {
+   "id": "solana",
+   "author": "Anatoly Yakovenko",
+   "title": "Solana: A new architecture for a high performance blockchain",
+   "year": 2017,
+   "url": "https://solana.com/solana-whitepaper.pdf",
+   "sha256": "cfe7cf0be38908bcd93fdd8fae39d167049ec3a58713e1e40f7bf9da79d4b836",
+   "bytes": 47322,
+   "how": "text taken from the published document"
+  },
+  {
+   "id": "merkle",
+   "author": "Ralph Merkle",
+   "title": "Secure Communications over Insecure Channels",
+   "year": 1978,
+   "url": "https://www.ralphmerkle.com/1974/PuzzlesAsPublished.pdf",
+   "sha256": "1ad043b10203c1afc0e86bde8b7dbee6b3c7d8445827c284de0a5417b4090353",
+   "bytes": 29848,
+   "how": "text taken from the published document"
+  },
+  {
+   "id": "attention",
+   "author": "Ashish Vaswani and others",
+   "title": "Attention Is All You Need",
+   "year": 2017,
+   "url": "https://arxiv.org/pdf/1706.03762",
+   "sha256": "c1e6f2ac2773df820405627b7dd473b7b3ca5e85e86bccabbbafc4ca805aacf2",
+   "bytes": 40509,
+   "how": "text taken from the published document"
+  },
+  {
+   "id": "chaum",
+   "author": "David Chaum",
+   "title": "Blind Signatures for Untraceable Payments",
+   "year": 1982,
+   "url": "https://www.chaum.com/wp-content/uploads/2022/01/Chaum-blind-signatures.pdf",
+   "sha256": "765d1f53934d9aa4fbd8beb8a07ce92f64915ba872da8634bb50a0c09913eb86",
+   "bytes": 10695,
+   "how": "read with Windows OCR from a scan"
+  },
+  {
+   "id": "rpow",
+   "author": "Hal Finney",
+   "title": "RPOW: Reusable Proofs of Work",
+   "year": 2004,
+   "url": "https://nakamotoinstitute.org/library/rpow/",
+   "sha256": "12fba6246c36b2f0a290ee74c3db2a9886eb0fe5c90bd2fbb120a140cae08e9b",
+   "bytes": 2153,
+   "how": "text taken from the published document"
+  },
+  {
+   "id": "bmoney",
+   "author": "Wei Dai",
+   "title": "b-money",
+   "year": 1998,
+   "url": "http://www.weidai.com/bmoney.txt",
+   "sha256": "c3be13f5fd1b8616909a006e8001b5d15da8d3a2cdcfdb308c6692e5d226e070",
+   "bytes": 8456,
+   "how": "text taken from the published document"
+  },
+  {
+   "id": "diffie-hellman",
+   "author": "Whitfield Diffie and Martin Hellman",
+   "title": "New Directions in Cryptography",
+   "year": 1976,
+   "url": "https://ee.stanford.edu/~hellman/publications/24.pdf",
+   "sha256": "802fa42ade41585cc5cd8236b5f68265b81fbf01db7a5daba8485856a037c38f",
+   "bytes": 67595,
+   "how": "text taken from the published document"
+  },
+  {
+   "id": "distillation",
+   "author": "Geoffrey Hinton, Oriol Vinyals and Jeff Dean",
+   "title": "Distilling the Knowledge in a Neural Network",
+   "year": 2015,
+   "url": "https://arxiv.org/pdf/1503.02531",
+   "sha256": "6496e4102bf1b34d93d998ad63e368009b4be485e801a3fa26d7078b9db00645",
+   "bytes": 34566,
+   "how": "text taken from the published document"
+  },
+  {
+   "id": "crypto-anarchist",
+   "author": "Timothy C. May",
+   "title": "The Crypto Anarchist Manifesto",
+   "year": 1988,
+   "url": "https://www.activism.net/cypherpunk/crypto-anarchy.html",
+   "sha256": "3e4d1a49f5ddf838758335f555f5c0a45388d9449e295f3f95de7fafede67ac5",
+   "bytes": 5024,
+   "how": "text taken from the published document"
+  },
+  {
+   "id": "cypherpunk",
+   "author": "Eric Hughes",
+   "title": "A Cypherpunk's Manifesto",
+   "year": 1993,
+   "url": "https://www.activism.net/cypherpunk/manifesto.html",
+   "sha256": "d14d4dfd8059b5e7b5c16ea32451a857ef343d55ca2c117378185cc0293ed69d",
+   "bytes": 5355,
+   "how": "text taken from the published document"
+  }
+ ]
+}

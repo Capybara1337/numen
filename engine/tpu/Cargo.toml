@@ -1,0 +1,17 @@
+[package]
+name = "mn-tpu"
+version = "0.1.0"
+edition = "2021"
+description = "numen: hands signed transactions straight to the current Solana leaders over QUIC"
+
+[dependencies]
+solana-tpu-client-next = { version = "=4.2.2", features = ["agave-unstable-api"] }
+solana-rpc-client = "=4.2.2"
+solana-commitment-config = "3.1.1"
+tokio = { version = "1.52", features = ["rt-multi-thread", "macros", "io-util", "io-std", "time", "sync"] }
+tokio-util = "0.7.18"
+async-trait = "0.1.89"
+base64 = "0.22"
+
+[profile.release]
+opt-level = 3

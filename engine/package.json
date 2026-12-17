@@ -1,0 +1,21 @@
+{
+  "name": "numen-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "numen: the uploader, the reader, the keeper and the public API",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@pump-fun/pump-sdk": "4.3.1",
+    "@pump-fun/pump-swap-sdk": "2.2.0",
+    "@solana/kit": "8.6.0",
+    "@solana/spl-token": "0.4.15",
+    "@solana/web3.js": "1.99.0",
+    "bn.js": "5.2.5"
+  },
+  "devDependencies": {
+    "@wllama/wllama": "4.0.0"
+  }
+}

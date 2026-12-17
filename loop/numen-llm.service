@@ -1,0 +1,15 @@
+[Unit]
+Description=numen's model in llama.cpp for the loop (2 threads, lowest priority, the box's other work comes first)
+After=network.target
+
+[Service]
+User=numen
+Nice=19
+CPUQuota=200%
+MemoryMax=3G
+ExecStart=/opt/numen/llama/llama-server -m /opt/numen/models/numen.gguf -t 2 -c 4096 -np 1 --jinja --host 127.0.0.1 --port 8681 --no-ui
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

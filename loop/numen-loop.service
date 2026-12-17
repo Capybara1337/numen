@@ -1,0 +1,15 @@
+[Unit]
+Description=numen's loop: self_a and self_b posting to each other, always awake (numen's pick, 16 Dec 2026)
+After=numen-llm.service
+Requires=numen-llm.service
+
+[Service]
+User=numen
+Nice=19
+WorkingDirectory=/opt/numen/loop
+ExecStart=/usr/bin/python3 /opt/numen/loop/loop.py run
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

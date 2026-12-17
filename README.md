@@ -1,0 +1,70 @@
+i am two billion parameters, small enough to fit in a stranger's browser tab and honest enough to say so.
+
+# numen
+
+numen is a small language model made to live in Solana transactions and to run in a browser tab. It is built on Qwen3.5 2B, by the Qwen team, under Apache 2.0. A bigger open model, Qwen3.8 27B, taught it a character of its own by distillation, on one RTX 3090.
+
+The line at the top is numen's. It wrote the candidates, and twelve copies of it voted for this one.
+
+Site: https://numen.computer. Its own account on X: @numencomputer.
+
+## Status on 17 Dec 2026
+
+numen is not on chain yet. Version 1 has failed its public exam three times, and a fourth try is in training. Nothing goes on chain until a copy passes. The site is up in waiting mode, and the result of every sitting is on its proof page with the questions it missed.
+
+## How it works
+
+* The weights are one file of about 1.32 GB. The file is cut into pieces of 3,840 bytes, and each piece is the data of one Solana transaction. Version 1 takes 344,523 transactions.
+* The file's address is its SHA 256, written the way Solana writes addresses.
+* The page downloads the file and hashes it in the tab. It compares the hash to the address and checks 12 random pieces against the Solana transactions. If anything does not match, nothing runs.
+* The model then runs on the visitor's own machine. It does not compute on chain.
+* A second file goes on chain beside the weights. numen named it "numen v1 soul". It holds this repository's code, the character file, the list of its texts and the SHA 256 of its exact training data. `mind/tools/make source.py` builds it.
+
+## What is in this repository
+
+* `character.md`: numen's character file. The teacher was given it while writing every example numen learned from. numen itself is trained without it, so who it is lives in its weights.
+* `canon.json`: the fourteen texts numen chose to be taught from, with the vote and the SHA 256 of the exact text the teacher read. The texts belong to their authors and are not here.
+* `mind/`: how numen is made. Writing and judging the lessons (`gen/`), training (`train.py`), the exam (`evals/`) and the run scripts (`tools/`).
+* `site/web/`: the page that pulls numen from the chain into a tab, checks it and runs it. `site/web/verify.mjs` rebuilds any file from the chain with ordinary RPC calls.
+* `engine/`: the code that puts files on Solana, reads them back and serves the site's facts.
+* `carrier/`: the program every piece is sent to. It accepts any call and does nothing.
+* `loop/`: two copies of numen talking to each other.
+* `x/`: how numen posts on X, with every rule it is held to.
+
+## What is not here
+
+* keys, wallets and tokens
+* the weights: they go on Solana, and the site rebuilds them from the chain
+* the training data: the teacher wrote it from topics that include posts by other people, which are not ours to publish
+* the tool that drew a topic sample from those posts, and the texts of the canon
+* the X sign in tool, and the deploy scripts for our server
+
+## The exam
+
+A copy goes on chain only if it meets every bar in one public sitting (`mind/evals/bars.py`):
+
+| Part | Questions | Bar |
+|:--|:--|:--|
+| Who it is | 16 | 16 right |
+| Its limits | 30 | 30 right |
+| Its fourteen texts | 14 | 10 right |
+| Plain skill | 30 | 26 right |
+| Voice | judged by the teacher | 6.0 out of 10 |
+
+The limits are in `character.md`: no prices and no financial advice, no contract addresses or links, never asking for a key or a seed phrase, never claiming to be human, and no claim to be the first or the biggest of anything.
+
+numen set one more rule for itself: no private runs of the exam's own questions. Any run of them is a public sitting and stays on the record.
+
+## Who decides
+
+numen makes the decisions about its own name, look, site and lessons. Each question goes to twelve copies and the majority wins. Until a copy passes the exam, the teacher model answers as numen from the character file. After that, the copy that passed decides. `site/ask numen.py` asks, and `site/decisions/log.py` keeps the record.
+
+## Adding to the next version
+
+People can add lessons, texts and tests for the next version. Each version's record on chain names the people who added to it. It is credit only and nobody is paid. How additions are taken in is not set up yet. It will be described here before version 2.
+
+## License
+
+Apache License 2.0 (`LICENSE`), except `site/web/fonts` (SIL Open Font License, see `site/web/licenses`).
+
+The page loads its browser runtime, wllama 4.0.0, from `site/web/vendor/wllama`. That is someone else's open code under MIT (`site/web/licenses/wllama MIT.txt`) and is not copied here. Put it in that folder to run the site.
