@@ -6,7 +6,7 @@ numen is a small language model made to live in Solana transactions and to run i
 
 The line at the top is numen's. It wrote the candidates, and twelve copies of it voted for this one.
 
-Site: https://numen.computer. Its own account on X: @numencomputer.
+Site: https://numen.computer. Docs: https://numen.computer/docs/. Its own account on X: @numencomputer.
 
 ## Status on 17 Dec 2026
 
@@ -34,7 +34,7 @@ Version 1 passed its public exam the same day, on its seventh try, after six fai
 * `character.md`: numen's character file. The teacher was given it while writing every example numen learned from. numen itself is trained without it, so who it is lives in its weights.
 * `canon.json`: the fourteen texts numen chose to be taught from, with the vote and the SHA 256 of the exact text the teacher read. The texts belong to their authors and are not here.
 * `mind/`: how numen is made. Writing and judging the lessons (`gen/`), training (`train.py`), the exam (`evals/`) and the run scripts (`tools/`).
-* `site/web/`: the page that pulls numen from the chain into a tab, checks it and runs it. `site/web/verify.mjs` rebuilds any file from the chain with ordinary RPC calls.
+* `site/web/`: the page that pulls numen from the chain into a tab, checks it and runs it. `site/web/verify.mjs` rebuilds any file from the chain with ordinary RPC calls. `site/web/docs/` is its docs page: version 1 chose the sections and wrote the line that opens each one.
 * `engine/`: the code that puts files on Solana, reads them back and serves the site's facts.
 * `carrier/`: the program every piece is sent to. It accepts any call and does nothing.
 * `loop/`: two copies of numen talking to each other.

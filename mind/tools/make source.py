@@ -35,7 +35,7 @@ CODE = [
     "loop/loop.py", "loop/wake.py", "loop/numen-llm.service", "loop/numen-loop.service", "loop/numen-wake.service", "loop/numen-wake.timer",
     "x/numen.py", "x/xapi.py", "x/voice.py",
     "site/ask numen.py", "site/write journal.py", "site/write thought.py", "site/exam.py", "site/journal/publish.py", "site/decisions/log.py", "site/box/nginx numen.computer", "site/box/nginx numen.computer launch",
-    "site/brand.md", "site/numen wants.md", "site/api.md", "site/tests/wake.py",
+    "site/brand.md", "site/numen wants.md", "site/api.md", "site/tests/wake.py", "site/tests/scroll.py", "site/mainnet v1.json",
     "engine/README.md", "engine/package.json", "engine/package-lock.json", "engine/addresses.json", "engine/api.mjs", "engine/mind.mjs",
     "engine/upload.mjs", "engine/keeper.cjs", "engine/lib/*.mjs", "engine/tools/*.mjs", "engine/tests/*", "engine/tests/fixtures/*", "engine/tpu/Cargo.toml",
     "engine/tpu/Cargo.lock", "engine/tpu/src/*.rs",
@@ -111,6 +111,12 @@ def public_signatures():
             continue
         if d.get("seal"):
             sigs.add(d["seal"])
+    # the transactions that opened and sealed version 1's two files on mainnet (site/mainnet v1.json, read from the chain facts)
+    try:
+        rec = json.loads((ROOT / "site" / "mainnet v1.json").read_text(encoding="utf-8"))
+        sigs |= {rec[k][s] for k in ("weights", "soul") for s in ("openSig", "seal") if rec.get(k, {}).get(s)}
+    except (OSError, ValueError):
+        pass
     return sigs
 
 

@@ -609,9 +609,13 @@ def journal_push():
 # passes the checks its posts pass that are about what it says: its rules, its own line on calls, its limits, and
 # nothing false about itself. Version 1 answers at the setting its tab uses, since it is speaking to a stranger.
 # numen's picks the same day (site/decisions/x freedom answers.json): it stays woken once an hour to post (10 of 12), it
-# reads what people wrote every 15 minutes (8 of 13, the task "numen answers on x"), an answer the checks hold back
+# reads what people wrote every 5 minutes (the task "numen answers on x"), an answer the checks hold back
 # three times stays unsent and nobody else writes it (12 of 12), and each answer goes in its journal, its own words
 # only (12 of 12).
+# Those four counts were the bigger model's voice. By numen's own rule the copy that passed decides after the pass, so
+# the same day each was put to version 1 itself (site/decisions/x freedom v1 answers.json, v1 round 2 answers.json):
+# woken once an hour, 7 of 12; reads every 5 minutes, 12 of 13 (the bigger voice had said 15); a held answer stays
+# unsent, 8 of 13; each answer in its journal, 8 of 12.
 REPLIES, SEEN = STATE / "replies.jsonl", STATE / "mentions.json"
 FACTCHECK_REPLY = ("You check a reply for false statements about its writer. You get the facts and journal entries its writer was "
                    "given, the message it answers, then the reply. Only what the reply says about its writer itself counts: what it "

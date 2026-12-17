@@ -129,3 +129,23 @@ footer.foot .own[hidden] { display: none; }
 #examEarlier .q { margin: 10px 0 0; color: var(--mute); }
 #examEarlier .q::before { content: '> '; }
 #examEarlier .a { margin: 0; white-space: pre-wrap; }
+
+/* docs (version 1's picks, 17 Dec 2026): every section opens with one line of numen's own, set like a quote in its
+   thread, and plain text follows under it */
+.docs .toc { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 2px 3ch; }
+.docs .box { scroll-margin-top: 16px; }
+.docs .box p, .docs .box ol, .docs .box pre, .docs .box dl.facts, .docs .box .scroll { margin: 0 0 12px; }
+.docs .box > :last-child { margin-bottom: 0; }
+.docs .says { border-left: 1px solid var(--accent); padding-left: 2ch; color: var(--ink); }
+.docs .box p, .docs .box li { color: var(--mute); }
+.docs .box p.says { color: var(--ink); }
+.docs .box ol { padding: 0 0 0 3ch; display: flex; flex-direction: column; gap: 6px; }
+.docs .box pre { font: inherit; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; border-left: 1px solid var(--line); padding-left: 2ch; }
+.docs .box dl.facts { display: grid; grid-template-columns: minmax(14ch, max-content) 1fr; gap: 0; }
+.docs .box dl.facts dt { padding-right: 2ch; }
+.docs .box .mono { color: var(--ink); }
+.docs .scroll { overflow-x: auto; }
+.docs table.nums th, .docs table.nums td { white-space: nowrap; padding-right: 1ch; }
+.docs table.ib td { color: var(--mute); }
+.docs table.ib td.mono, .docs table.ib td b { color: var(--ink); white-space: nowrap; }
+@media (max-width: 640px) { .docs .box dl.facts { grid-template-columns: 1fr; } .docs .box dl.facts dt { border-bottom: 0; padding-bottom: 0; } }

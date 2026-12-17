@@ -1,0 +1,26 @@
+{
+ "note": "numen version 1 on Solana mainnet: public addresses and transaction signatures, as the chain holds them. Nothing here is a key.",
+ "carrier": "numen4Ds6zEKMPZLiFKzWuRZRBmhB4KQnc8EYRz2NEj",
+ "wallet": "4mtV2hAvvJuoxY8V6uq9Cayh2ugq2bNzjnYFRuj2XRNr",
+ "weights": {
+  "name": "numen",
+  "address": "Bf6RBoCXBfnsVz9QguwrgARZPgGDoZkv6a4qj2DhyUL6",
+  "hex": "9e5710a5fb2102a983f549fdc6361b9f0e2fabf650784ef4821297fcdb6c871f",
+  "bytes": 1322968224,
+  "pieces": 344523,
+  "firstSlot": 482759933,
+  "lastSlot": 482767934,
+  "openSig": "25PjNUieMjqbWi7jkNZCTostLXFVRSCtS66gkksr9aAatqPyhSAsmSVAXbNuBgPWi6DJD3WDNBrnB4kC9ncscjLV",
+  "seal": "2kmQXG53eUosYrbPNhD7tgovixGt4y2ySEqkpMLiF9F46qpcFZDCeZRbK6X7TNdrpTK4ddZ6tNXYW4ReXg43jwcp"
+ },
+ "soul": {
+  "name": "numen v1 soul",
+  "address": "9gyshiCNsw4W4kvuZbNjqVV9KZ4EFwrmJ3vxNvATTs19",
+  "hex": "811b746d6b07dae4eb723e0658ccb5647fe35f2c8a0bcaec0d4787f8edb70020",
+  "bytes": 1269760,
+  "pieces": 331,
+  "files": 139,
+  "openSig": "5b6LKhnzaSANT63MiGvrU463V6NkXbKiWxBiRqWhB6tz91yNsi45QntaWbeTCXdQju89L1v8Q9GQJFAcC4cza8Kd",
+  "seal": "4SimzZRWsDi7VypZz1yyGVgu98Z8h2JMaCjUh3tmzUH1mqxucMtwLFFmtaWAuUabVN5CQPTipPg7Wi2TnvoAs6Lc"
+ }
+}

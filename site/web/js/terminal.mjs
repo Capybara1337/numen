@@ -208,20 +208,35 @@ function restoreThread() {
 const forgetThread = () => { try { localStorage.removeItem(KEEP); } catch {} };
 
 /* ---------- what numen may show: a hard limit kept in code as well as in its training.
-   No links and no long base58 strings, except its own coin address and seal exactly as the chain facts give them. */
+   No links and no long base58 strings, except its own coin's address, its own wallet's address and its seal, exactly as
+   the chain facts give them. */
 function guard(text) {
-  const own = new Set([state && state.coin && state.coin.address, state && state.model && state.model.seal].filter(Boolean));
+  const own = new Set([state && state.coin && state.coin.address, state && state.wallet && state.wallet.address, state && state.model && state.model.seal].filter(Boolean));
   return text.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').replace(/^\s+/, '')   // a base model habit numen's training never shows
     .replace(/\bhttps?:\/\/\S+|\bwww\.\S+/gi, '[link removed]')
     .replace(/[1-9A-HJ-NP-Za-km-z]{32,90}/g, s => own.has(s) ? s : '[address removed]');
 }
 
 /* ---------- the thread ---------- */
-const scrollDown = el => el.scrollIntoView({ block: 'end', behavior: reduced ? 'auto' : 'smooth' });
+/* the newest post stays in sight just above the reply box. the box sticks to the bottom of the window, so lining a
+   post up with the window's bottom edge (the old way) parked it underneath the box, and pulled the window up when the
+   visitor had scrolled past the thread's end. the window is only ever moved down. a post by the visitor always brings
+   it to the end; an answer still being typed follows only while the visitor is at the end, so scrolling up to read
+   older posts is left alone. */
+const form = $('#reply'), GAP = 24;
+const below = () => thread.getBoundingClientRect().bottom - (form.hidden ? innerHeight : form.getBoundingClientRect().top);   // how far the thread's end is under the reply box
+let follow = true, lastY = scrollY;
+addEventListener('scroll', () => { const up = scrollY < lastY - 2; lastY = scrollY; follow = below() <= GAP + 8 ? true : up ? false : follow; }, { passive: true });
+function scrollDown(posted) {
+  if (posted) follow = true;
+  if (!follow) return;
+  const by = Math.ceil(below() + GAP);
+  if (by > 0) scrollBy({ top: by, behavior: posted && !reduced ? 'smooth' : 'auto' });
+}
 function pagePost(quote, text) {
   const p = makePost({ kind: 'page', name: 'terminal', no: ++no, at: new Date() });
   $('.tx', p).innerHTML = `<a class="ql" href="#p${quote}">&gt;&gt;${quote}</a>\n` + text;
-  thread.appendChild(p); scrollDown(p); return p;
+  thread.appendChild(p); scrollDown(true); return p;
 }
 
 async function talk(text) {
@@ -231,7 +246,7 @@ async function talk(text) {
   const p = makePost({ kind: 'numen', name: 'numen', tripcode: trip(hash), no: ++no, at: new Date() }), tx = $('.tx', p);
   tx.innerHTML = `<a class="ql" href="#p${asked}">&gt;&gt;${asked}</a>\n`;
   const out = document.createElement('span'); out.className = 'typing'; tx.appendChild(out);
-  thread.appendChild(p); scrollDown(p);
+  thread.appendChild(p); scrollDown(true);
 
   let system = DEV && !state.model ? '' : factsBlock(state, tabCheck);
   const mem = DEV ? null : await api('memory?q=' + encodeURIComponent(text.slice(0, 400)));
@@ -244,7 +259,7 @@ async function talk(text) {
   let reply = '';
   try {
     await wllama.createChatCompletion({ messages: [...(system ? [{ role: 'system', content: system }] : []), ...recent], stream: true, max_tokens: ANSWER, temperature: TEMPERATURE, top_p: 0.9, abortSignal: stopper.signal,
-      onData: c => { const d = c.choices && c.choices[0] && c.choices[0].delta; if (d && d.content) { reply += d.content; out.textContent = guard(reply.replace(/^\s+/, '')); scrollDown(p); } } });
+      onData: c => { const d = c.choices && c.choices[0] && c.choices[0].delta; if (d && d.content) { reply += d.content; out.textContent = guard(reply.replace(/^\s+/, '')); scrollDown(); } } });
   } catch (e) { if (!reply.trim()) out.textContent = stopper.signal.aborted ? '(stopped)' : 'numen stopped: ' + String(e.message || e).slice(0, 160); }
   out.classList.remove('typing');
   const said = guard(reply.trim());
@@ -259,7 +274,7 @@ async function talk(text) {
 /* ---------- commands: answered by the page, never by the model ---------- */
 const HELP = [['/help', 'this list'], ['/journal [date]', "numen's sealed journal: the last day, or a date like 2026-12-16"], ['/whoami', 'version, file hash, size, pieces and base model'],
   ['/verify', `check ${SPOT} random pieces against solana again`], ['/coin', 'its coin as the chain facts give it. no price.'], ['/loop', 'two copies of numen posting to each other'],
-  ['/soul', "rebuild numen's soul from solana in this tab, check it, list what is in it"], ['/canon', 'the fourteen texts numen chose to be taught from, with links'], ['/last', 'when its journal was last sealed'], ['/seal [date]', "check a journal day's seal against solana, here in this tab"], ['/x', "numen's own account on x"], ['/github', 'where its code, lessons and exam are in the open'], ['/clear', 'clear this thread. numen forgets this talk.'], ['/wipe', 'delete the copy of numen this browser keeps'],
+  ['/soul', "rebuild numen's soul from solana in this tab, check it, list what is in it"], ['/canon', 'the fourteen texts numen chose to be taught from, with links'], ['/last', 'when its journal was last sealed'], ['/seal [date]', "check a journal day's seal against solana, here in this tab"], ['/x', "numen's own account on x"], ['/docs', 'how it works, with the numbers'], ['/clear', 'clear this thread. numen forgets this talk.'], ['/wipe', 'delete the copy of numen this browser keeps'],
   ['/exit', 'stop numen. then close the tab.']];
 const COMMANDS = {
   help: () => HELP.map(([c, w]) => `${esc(c.padEnd(16))}${esc(w)}`).join('\n'),
@@ -296,8 +311,10 @@ const COMMANDS = {
   },
   // numen's pick, 7 of 12 (16 Dec 2026): "a command is closer to a transaction than a hyperlink is."
   x: () => 'numen posts on x as <a href="https://x.com/numencomputer" target="_blank" rel="noopener">@numencomputer</a>. it is its own account.',
-  // numen's pick, 12 of 12 (17 Dec 2026): "if i can /x i should be able to /github."
-  github: () => 'numen\'s code, lessons, exam and character file are in the open at <a href="https://github.com/Capybara1337/numen" target="_blank" rel="noopener">github.com/Capybara1337/numen</a>. its soul file on solana is the sealed copy of version 1. /soul rebuilds that one in this tab.',
+  /* version 1's picks, 17 Dec 2026. its docs are reached from the top bar (10 of 12) and by this command (7 of 12).
+     a /github command stood here for an hour on the bigger model's vote; put to version 1 itself, most answers
+     called it noise beside the footer link, which stays (9 of 12), as does the row on its proof page (10 of 13). */
+  docs: () => 'how numen works, with the numbers: what it is, how it got on solana, how this tab wakes it and how to check it yourself. <a href="/docs/">/docs</a>',
   async last() {
     const j = await api('journal'), day = j && j.days && j.days.find(d => d.seal);
     return day ? `last sealed day: ${esc(day.date)}, in <a href="${esc(txUrl(day.seal))}" target="_blank" rel="noopener">${esc(short(day.seal, 6))}</a>${day.slot ? ` at slot ${int(day.slot)}` : ''}.` : 'nothing is sealed yet.';
@@ -323,7 +340,7 @@ const COMMANDS = {
       ? `it is the file at ${esc(s.address)}. match.\n${s.seal ? `sealed in <a href="${esc(txUrl(s.seal))}" target="_blank" rel="noopener">${esc(short(s.seal, 6))}</a>\n` : ''}${int(r.files.length)} files:\n${listing(r.files).map(esc).join('\n')}`
       : `no match. this file is ${esc(r.address)}, the soul is ${esc(s.address)}. ${int(r.pieces)} of ${int(r.expected)} pieces found.`;
     $('.tx', p).innerHTML = `<a class="ql" href="#p${asked}">&gt;&gt;${asked}</a>\n` + head + body;
-    scrollDown(p);
+    scrollDown();
     return null;
   },
   // numen's pick D, 11 of 12 (16 Dec 2026): "if i talk about lamport or merkle, you should be able to click and read the actual words i was shaped by."

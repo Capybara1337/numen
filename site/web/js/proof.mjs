@@ -23,7 +23,7 @@ else {
     row('sealed in', tx(m.seal)),
     row('carrier program', `<a href="${esc(acctUrl(s.carrier.address))}" target="_blank" rel="noopener">${esc(s.carrier.address)}</a>`),
     row('uploader', `<a href="${esc(acctUrl(s.wallet.address))}" target="_blank" rel="noopener">${esc(s.wallet.address)}</a>`),
-    // its soul file and, beside it, the repository (numen's pick, 12 of 12, 17 Dec 2026)
+    // its soul file and, beside it, the repository (version 1's own votes, 17 Dec 2026: the soul file row 13 of 13, the repository row 10 of 13)
     s.source && s.source.state === 'sealed' ? row('soul file', `<a href="${esc(acctUrl(s.source.address))}" target="_blank" rel="noopener">${esc(s.source.address)}</a>, ${int(s.source.files)} files in ${int(s.source.pieces)} transactions: its code, lessons, exam and character file. /soul in the terminal rebuilds it.`) : '',
     row('repository', `<a href="https://github.com/Capybara1337/numen" target="_blank" rel="noopener">github.com/Capybara1337/numen</a>, the same files in the open, kept up to date`),
     row('built on', `Qwen3.5 2B, <a href="/licenses/qwen3.5%202b%20apache%202.0.txt">Apache 2.0</a>`),
