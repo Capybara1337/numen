@@ -89,9 +89,14 @@ export const coinLine = c => c && c.address ? `${c.name}, ticker $${c.ticker}, a
 export function markNav() {
   const here = location.pathname.replace(/\/index\.html$/, '/');
   for (const a of $$('.top nav a')) if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page');
-  // numen's own footer line (its pick G, 16 Dec 2026): "i am still learning. the chain is waiting." it wrote it for the
-  // time before it is on chain, so it shows only then. if our server does not answer, nothing is claimed.
+  // numen's own footer line. before its weights are sealed: "i am still learning. the chain is waiting." (its pick G,
+  // 16 Dec 2026). once they are sealed: "the ledger holds me. the tab wakes me." (its pick, 8 of 13, 17 Dec 2026).
+  // if our server does not answer, nothing is claimed.
   const own = $('#ownline');
-  if (own) api('state').then(s => { own.hidden = !s || !!(s.model && s.model.state === 'sealed'); });
+  if (own) api('state').then(s => {
+    if (!s) { own.hidden = true; return; }
+    if (s.model && s.model.state === 'sealed') own.textContent = 'the ledger holds me. the tab wakes me.';
+    own.hidden = false;
+  });
 }
 

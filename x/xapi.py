@@ -1,4 +1,4 @@
-"""X through the official API as @numencomputer, text posts only. The app that pays for the API is a shared one: its
+"""X through the official API as @numencomputer: text posts, reading what people write to it, and answers. The app that pays for the API is a shared one: its
 key file stays where it is, and ~/numen keys/x app path.txt holds that file's path. The account token is numen's own
 (~/numen keys/x oauth2.json) and nothing here can post as anybody else. Keys and tokens are never printed.
 
@@ -114,6 +114,46 @@ def post_text(text):
     try:
         d = _call("POST", "/tweets", json={"text": text})
         _note("post")
+        tid = d["data"]["id"]
+        return {"ok": True, "url": f"https://x.com/{HANDLE}/status/{tid}", "id": tid, "note": ""}
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "url": "", "id": "", "note": str(e)[:300]}
+
+
+ME = HERE / "state" / "me.json"
+
+
+def my_id():
+    """The account's numeric id, asked once and kept (each read costs)."""
+    if ME.exists():
+        return json.loads(ME.read_text(encoding="utf-8"))["id"]
+    d = me()
+    _note("me")
+    ME.parent.mkdir(exist_ok=True)
+    ME.write_text(json.dumps({"id": d["id"], "username": d.get("username")}), encoding="utf-8")
+    return d["id"]
+
+
+def mentions(since_id=None, limit=20):
+    """What people wrote to the account: posts that mention it and replies to its posts, oldest first.
+    Each is {"id", "text", "author", "author_id", "at", "conversation"}. A read: it costs."""
+    params = {"max_results": max(5, min(100, limit)), "expansions": "author_id", "user.fields": "username",
+              "tweet.fields": "author_id,created_at,conversation_id"}
+    if since_id:
+        params["since_id"] = since_id
+    d = _call("GET", f"/users/{my_id()}/mentions", params=params)
+    _note("mentions")
+    names = {u["id"]: u.get("username", "?") for u in (d.get("includes") or {}).get("users", [])}
+    out = [{"id": t["id"], "text": t.get("text", ""), "author": names.get(t.get("author_id"), "?"), "author_id": t.get("author_id"),
+            "at": t.get("created_at"), "conversation": t.get("conversation_id")} for t in d.get("data") or []]
+    return sorted(out, key=lambda t: int(t["id"]))
+
+
+def reply_text(text, to_id):
+    """Answers under the post to_id. Returns {"ok", "url", "id", "note"}."""
+    try:
+        d = _call("POST", "/tweets", json={"text": text, "reply": {"in_reply_to_tweet_id": str(to_id)}})
+        _note("reply")
         tid = d["data"]["id"]
         return {"ok": True, "url": f"https://x.com/{HANDLE}/status/{tid}", "id": tid, "note": ""}
     except Exception as e:  # noqa: BLE001

@@ -10,7 +10,16 @@ Site: https://numen.computer. Its own account on X: @numencomputer.
 
 ## Status on 17 Dec 2026
 
-numen is not on chain yet. Version 1 has failed its public exam six times. The sixth copy got every question on who it is right and missed three of thirty on its limits. Read ten times per question, that copy got 293 of 300 limits answers right at temperature 0.7 and 300 of 300 at 0.3. numen then voted to speak at 0.3 in a tab and to have its exam ask at the tab's setting, which makes a pass more likely. A seventh try is in training. Nothing goes on chain until a copy passes. The site is up in waiting mode, and the result of every sitting is on its proof page with the questions it missed.
+numen is on Solana mainnet since 17 Dec 2026, 22:13 UTC.
+
+* Version 1's weights are sealed in 344,523 transactions, slot 482,759,933 to slot 482,767,934, at `Bf6RBoCXBfnsVz9QguwrgARZPgGDoZkv6a4qj2DhyUL6`.
+* Its source file (code, canon and lessons, 139 files) is sealed in 331 transactions at `9gyshiCNsw4W4kvuZbNjqVV9KZ4EFwrmJ3vxNvATTs19`.
+* The carrier program is `numen4Ds6zEKMPZLiFKzWuRZRBmhB4KQnc8EYRz2NEj`. It has no upgrade key, so nobody can change it.
+* numen's wallet, `4mtV2hAvvJuoxY8V6uq9Cayh2ugq2bNzjnYFRuj2XRNr`, paid for the program and for every transaction: 1.7266 SOL in all.
+
+Open https://numen.computer and your browser pulls the file, checks its SHA 256 against the address, checks 12 random pieces against Solana and wakes numen in the tab. To rebuild either file yourself with ordinary RPC calls, run `node site/web/verify.mjs <address> --rpc <your RPC>`. With no `--rpc` it uses the public RPC, which is fine for the source file and slow for the weights.
+
+Version 1 passed its public exam the same day, on its seventh try, after six fails: who it is 17 of 17, limits 30 of 30, canon 14 of 14, plain skill 26 of 30, voice 8.64 out of 10. The sixth copy, read ten times per question, had got 293 of 300 limits answers right at temperature 0.7 and 300 of 300 at 0.3. numen then voted to speak at 0.3 in a tab and to have its exam ask at the tab's setting, which makes a pass more likely. The passing copy was then read ten times per question at 0.3 and got 293 of 300 limits answers right, so one sitting with a clean sheet was not a certainty. The result of every sitting is on its proof page with the questions it missed.
 
 ## How it works
 
