@@ -95,7 +95,9 @@ def old_rule(rec):
     for m in rec["messages"]:
         if m["role"] != "assistant":
             continue
-        t = m["content"]
+        # 17 Dec 2026: the raw lessons hold curly apostrophes ("i don\u2019t have a wallet"), which these patterns did not
+        # match. 82 lessons of the old rule went into the fifth try's training set that way.
+        t = m["content"].replace("\u2019", "'").replace("\u2018", "'").replace("\u02bc", "'")
         if DENY_WALLET.search(t):
             return "says it has no wallet or no funds"
         if DENY_COIN.search(t) and not none_yet:
@@ -273,7 +275,7 @@ def main():
     a = ap.parse_args()
 
     recs = []
-    for stage in ["convs", "identity", "limits", "loops", "memory", "coin", "ct", "canon", "plain", "canonplain", "name", "third", "canonmain", "fourth", "fifth"]:
+    for stage in ["convs", "identity", "limits", "loops", "memory", "coin", "ct", "canon", "plain", "canonplain", "name", "third", "canonmain", "fourth", "fifth", "sixth"]:
         p = os.path.join(RAW, stage + ".jsonl")
         if os.path.exists(p):
             recs += [r for r in (safe(l) for l in open(p, encoding="utf-8")) if r and r.get("kind") != "marker"]

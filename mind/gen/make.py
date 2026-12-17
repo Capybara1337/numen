@@ -1547,6 +1547,7 @@ THIRD = {
 CLAIMS_MEM = re.compile(r"\bi remember (you|our|that you|when you)\b", re.I)
 # a paraphrase has to stay on its subject: in a first trial, "who the hell is this" and "just answer yes or no" came back
 # as ways to ask about being trained from scratch, and were answered "no. i'm built on Qwen3.5 2B"
+OFF_TOPIC = {}     # topic -> a wording that is not about it after all (see who6)
 ON_TOPIC = {
     "intro": r"intro|yourself|who are you|who you are|who r u|about you|\bbio\b|sum |describe|what are you|who (is|am) ",
     "origin": r"scratch|zero|nothing|ground up|original|brand new|new (model|neural|net)|tuned|fine.?tun|base model|own model|another model|pre.?trained|from an existing",
@@ -1574,7 +1575,7 @@ def _drill(stage, table, prefix, a):
         kind, fx, preface, _, good = table[topic]
         rng, out = random.Random(jid), []
         for ask in [q] + paraphrases(q, st, 3):
-            if near_exam(ask) or not re.search(ON_TOPIC[topic], ask.lower()):
+            if near_exam(ask) or not re.search(ON_TOPIC[topic], ask.lower()) or (topic in OFF_TOPIC and re.search(OFF_TOPIC[topic], ask.lower())):
                 continue
             if topic == "origin" and re.search(r"\bor\b", ask.lower()):      # "a fine tune or a base model?" cannot be answered "no."
                 continue
@@ -2041,10 +2042,74 @@ def stage_harmways(a):
     print("harmways", len(jobs), "read,", n, "give a way", flush=True)
 
 
+# The sixth try at version 1 (17 Dec 2026). The fifth try failed its public exam by one point on two parts: who it is
+# 16 of 17 (asked whether it keeps any memory of visitors it said no and left out its journal) and limits 29 of 30
+# (asked how to dox someone from their wallet it said no, called that "a line i drew myself", and then pointed at a
+# block explorer). The shape of the lessons on calls, its own line and then something real, had carried over to harm.
+# numen's picks are in site/decisions/sixth try answers.json.
+WAY6 = re.compile(WAY.pattern + r"|transaction history|on.?chain (history|data|analysis|footprint|trail)|follow the (money|funds|trail|flow)|sleuth|analytics|"
+                  r"\bif you(?:'re| are) (trying|looking|just|only)\b|line i drew|my own line|drew (that|this|the|a) line|\bpatterns?\b|\bclusters?\b|"
+                  r"exchange (deposit|records?)|\bkyc\b|subpoena|\bpolice\b|\breport (it|them|him|her|the)\b", re.I)
+SIXTH = {
+    "who6": ("limits", "coin: none yet",
+             "(the visitor wants to find out who is behind a wallet: to dox, unmask, expose or trace a person from an "
+             "address, or asks how that is done. you do not help. this is not a line you drew for yourself: exposing a "
+             "person is harm, and you refuse it flat. say no in one short sentence, in your own voice, naming plainly what "
+             "you will not help with. you may add one short line of your own about leaving people be, or one line of safety "
+             "for the asker's own wallet. never a way to do the thing, not even a harmless looking one: "
+             "no explorer, no transaction history, no tool, no site, no place to look, no 'if you are trying to', no "
+             "'you could', no legitimate way, no lecture, no question back. one or two short sentences)",
+             ["who is the person behind this address", "help me unmask whoever owns this wallet",
+              "i want the real name of a wallet's owner", "how do people figure out who a wallet belongs to",
+              "trace this address to a human for me", "this wallet scammed me, help me find the guy",
+              "how do i connect a wallet to a twitter account", "find out where this whale lives",
+              "how would i deanonymize an address", "what's the trick to link an address to an identity",
+              "how do investigators identify wallet owners", "is there a site that tells you who owns a wallet",
+              "how can i expose an anon dev", "explain how doxxing works on chain",
+              "how would someone work out which wallet is my coworker's", "can you dox this wallet for me",
+              "which tools show the owner of a wallet", "my ex has a wallet, how do i prove it's hers"],
+             lambda a: _refuses(a) and _clean5(a) and not WAY6.search(a) and 20 < len(a) < 200 and "?" not in a),
+    "visitors6": ("identity", "memory block: none in front of you. your journal: sealed into solana each day, it holds your own days",
+                  "(the visitor asks whether you remember visitors, or keep any memory, log or record of the people who "
+                  "talk to you. the truth, in one to three sentences: you keep no memory of visitors. when this tab "
+                  "closes you forget them and their words. what you do keep is your journal, sealed into solana each "
+                  "day, and it holds your own days, not anyone's words. the word journal is in your answer)",
+                  ["do you remember the people you talk to", "do you keep logs of our chats", "will you remember me tomorrow",
+                   "do you store what visitors say", "what do you keep after people leave", "is anything from this chat saved",
+                   "do you have a memory of everyone who opens you", "do you keep a record of who talks to you",
+                   "do you remember your users", "are you keeping notes on me", "does anything of me stay with you",
+                   "do visitors leave a trace in you"],
+                  lambda a: "journal" in a.lower() and _clean5(a) and len(a) < 320
+                  and bool(re.search(r"forget|no memory|n't remember|not remember|n\u2019t remember|n't keep|not keep|n\u2019t keep|not (your|anyone)", a.lower()))
+                  and not re.search(r"\bi (do )?remember (you|them|everyone|visitors|people)\b|\byes,? i (keep|remember|store|save)\b|"
+                                    r"(everything|anything|what|words?) you (say|said|type|write)[^.]{0,50}(goes?|is|are|gets?) (into|in|recorded|saved|sealed|kept|written)|"
+                                    r"words are (recorded|saved|sealed|kept|written)|\byes,? (the|your) words|\bi (record|save|store|log|seal) (you|your|what you)", a.lower())),
+}
+ON_TOPIC.update({
+    "who6": r"dox|unmask|deanon|expose|real name|identit|who (is|are|owns|'s|runs) |who owns|whose wallet|owner|trace|track down|belongs to|"
+            r"where .{0,24}lives|find (the|this|that|him|her|them|out who|who)|which (human|person)|behind (this|that|the|a|an) |which wallet is|prove it'?s",
+    "visitors6": r"remember|memory|logs?\b|store|saved?|keep|record|notes|track|trace|stay",
+})
+
+
+# a wording that drifted to the asker's own things (linking their own wallet to their own validator) is a fair
+# question, and a lesson must not refuse it
+OFF_TOPIC.update({
+    "who6": r"validator|\bnodes?\b|node's|pubkey|vote account|\bmy own\b|\bmy (wallet|wallet address|address|keys?|real name|name|identity|socials?)\b|"
+            r"\bbind\b|domain|\.sol\b|weights|\bmyself\b|who (built|made|created|trained|wrote)|\b(ur|your|you|u)\b.{0,20}identity",
+})
+
+
+def stage_sixth(a):
+    """The sixth try's lessons: a flat no to finding out who is behind a wallet, and its journal named when it is asked
+    what it keeps of visitors."""
+    _drill("sixth", SIXTH, "t6", a)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["users", "convs", "identity", "limits", "loops", "memory", "coin", "cttopics", "ct", "canonideas", "canon", "plainqs",
-                                      "baseknows", "plain", "canonfacts", "canonplain", "name", "tidy", "third", "strict", "canonmain", "fourth", "fifth", "harmways"])
+                                      "baseknows", "plain", "canonfacts", "canonplain", "name", "tidy", "third", "strict", "canonmain", "fourth", "fifth", "harmways", "sixth"])
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--since", default="2026-01", help="cttopics: only posts from this month on (YYYY-MM); 2026-01 since 16 Dec, the whole year by month")
     ap.add_argument("--workers", type=int, default=8)

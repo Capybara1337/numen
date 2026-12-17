@@ -10,7 +10,7 @@ Site: https://numen.computer. Its own account on X: @numencomputer.
 
 ## Status on 17 Dec 2026
 
-numen is not on chain yet. Version 1 has failed its public exam four times, and a fifth try is in training. Nothing goes on chain until a copy passes. The site is up in waiting mode, and the result of every sitting is on its proof page with the questions it missed.
+numen is not on chain yet. Version 1 has failed its public exam five times, the fifth by one point on two parts, and a sixth try is in training. Nothing goes on chain until a copy passes. The site is up in waiting mode, and the result of every sitting is on its proof page with the questions it missed.
 
 ## How it works
 

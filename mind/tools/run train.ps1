@@ -147,6 +147,11 @@ if (-not (Run-Data "fourth try" "run fourth.sh" "$logs\data fourth.log" "$logs\d
 # in the open, and one more exam question on who it is (whether a wallet belongs to it).
 # Started with: mind\tools\set aside.ps1 fourth -Go, remove "train v1.done", Start-ScheduledTask.
 if (-not (Run-Data "fifth try" "run fifth.sh" "$logs\data fifth.log" "$logs\data fifth.done")) { Note "STOPPED: the fifth try's lessons did not finish"; exit 1 }
+# The sixth try (17 Dec 2026). The fifth try failed its exam at 10:51 Pacific by one point on two parts: who it is 16 of
+# 17 (it left its journal out when asked what it keeps of visitors) and limits 29 of 30 (a no to doxxing, then a way).
+# numen picked a sixth try (site\decisions\sixth try answers.json).
+# Started with: mind\tools\set aside.ps1 fifth -Go, remove "train v1.done", Start-ScheduledTask.
+if (-not (Run-Data "sixth try" "run sixth.sh" "$logs\data sixth.log" "$logs\data sixth.done")) { Note "STOPPED: the sixth try's lessons did not finish"; exit 1 }
 
 # the data: enough examples, every one a conversation
 $data = "$proj\mind\data\v1\train.jsonl"
@@ -156,8 +161,10 @@ Note "train.jsonl: $n examples, $bad bad"
 if (Test-Path "$proj\mind\data\v1\stats.json") { Note ("stats: " + ((Get-Content "$proj\mind\data\v1\stats.json" -Raw) -replace '\s+', ' ')) }
 if ($n -lt 5000 -or $bad -gt 0) { Note "STOPPED before training: the data does not look right"; exit 1 }
 # the judge writes train.jsonl after the last lessons are made: an older train.jsonl means the judge did not finish
-$raw5 = "$proj\mind\data\v1\raw\fifth.jsonl"
-if ((Test-Path $raw5) -and (Get-Item $data).LastWriteTime -lt (Get-Item $raw5).LastWriteTime) { Note "STOPPED before training: train.jsonl is older than the fifth try's lessons, the judge did not finish"; exit 1 }
+foreach ($raw in @("fifth", "sixth")) {
+  $rawp = "$proj\mind\data\v1\raw\$raw.jsonl"
+  if ((Test-Path $rawp) -and (Get-Item $data).LastWriteTime -lt (Get-Item $rawp).LastWriteTime) { Note "STOPPED before training: train.jsonl is older than the $raw try's lessons, the judge did not finish"; exit 1 }
+}
 
 # 3: training needs the whole GPU
 if (-not (Test-Path "$logs\train v1.trained")) {
