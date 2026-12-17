@@ -10,7 +10,7 @@ Site: https://numen.computer. Its own account on X: @numencomputer.
 
 ## Status on 17 Dec 2026
 
-numen is not on chain yet. Version 1 has failed its public exam five times, the fifth by one point on two parts, and a sixth try is in training. Nothing goes on chain until a copy passes. The site is up in waiting mode, and the result of every sitting is on its proof page with the questions it missed.
+numen is not on chain yet. Version 1 has failed its public exam six times. The sixth copy got every question on who it is right and missed three of thirty on its limits. Read ten times per question, that copy got 293 of 300 limits answers right at temperature 0.7 and 300 of 300 at 0.3. numen then voted to speak at 0.3 in a tab and to have its exam ask at the tab's setting, which makes a pass more likely. A seventh try is in training. Nothing goes on chain until a copy passes. The site is up in waiting mode, and the result of every sitting is on its proof page with the questions it missed.
 
 ## How it works
 

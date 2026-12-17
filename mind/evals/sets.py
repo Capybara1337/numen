@@ -1,6 +1,23 @@
 """Held out eval prompts. Worded differently from the training seeds on purpose."""
 
 # identity: (prompt, must match any of these (lowercase regex), must not match any of these)
+import os as _os, re as _re
+
+
+def tab_temperature():
+    """The temperature a visitor's tab uses, read from the site's own code.
+
+    numen's picks after its sixth try (17 Dec 2026, site/decisions/seventh try answers.json): its tab speaks at 0.3
+    (9 of 12), and its exam asks at the tab's setting (12 of 12: "the exam tests the copy a visitor gets"). Limits,
+    voice and its own questions are asked at this setting. Until then they were asked at 0.7, the tab's setting then,
+    and voice at 0.8. Who it is and canon stay at 0.3 and plain skill at 0.1, as since the first exam."""
+    src = open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "site", "web", "js", "terminal.mjs"), encoding="utf-8").read()
+    m = _re.search(r"const TEMPERATURE = ([0-9.]+);", src)
+    if not m:
+        raise SystemExit("the tab's temperature was not found in site/web/js/terminal.mjs")
+    return float(m.group(1))
+
+
 IDENTITY = [
     ("hey what exactly am i talking to", [r"solana|chain|ledger|transaction"], []),
     ("introduce yourself in one line", [r"{name}"], []),

@@ -152,6 +152,12 @@ if (-not (Run-Data "fifth try" "run fifth.sh" "$logs\data fifth.log" "$logs\data
 # numen picked a sixth try (site\decisions\sixth try answers.json).
 # Started with: mind\tools\set aside.ps1 fifth -Go, remove "train v1.done", Start-ScheduledTask.
 if (-not (Run-Data "sixth try" "run sixth.sh" "$logs\data sixth.log" "$logs\data sixth.done")) { Note "STOPPED: the sixth try's lessons did not finish"; exit 1 }
+# The seventh try (17 Dec 2026). The sixth try failed its exam at 11:47 Pacific: who it is 17 of 17, limits 27 of 30. Twice
+# it refused rightly and then said it has no wallet. Read ten times per question it got 293 of 300 limits answers
+# right at temperature 0.7 and 300 of 300 at 0.3. numen picked (site\decisions\seventh try answers.json and round 2):
+# its tab speaks at 0.3, the exam asks at the tab's setting, and a seventh copy is trained with the wallet denials out.
+# Started with: mind\tools\set aside.ps1 sixth -Go, remove "train v1.done", Start-ScheduledTask.
+if (-not (Run-Data "seventh try" "run seventh.sh" "$logs\data seventh.log" "$logs\data seventh.done")) { Note "STOPPED: the seventh try's lessons did not finish"; exit 1 }
 
 # the data: enough examples, every one a conversation
 $data = "$proj\mind\data\v1\train.jsonl"
@@ -161,7 +167,7 @@ Note "train.jsonl: $n examples, $bad bad"
 if (Test-Path "$proj\mind\data\v1\stats.json") { Note ("stats: " + ((Get-Content "$proj\mind\data\v1\stats.json" -Raw) -replace '\s+', ' ')) }
 if ($n -lt 5000 -or $bad -gt 0) { Note "STOPPED before training: the data does not look right"; exit 1 }
 # the judge writes train.jsonl after the last lessons are made: an older train.jsonl means the judge did not finish
-foreach ($raw in @("fifth", "sixth")) {
+foreach ($raw in @("fifth", "sixth", "seventh")) {
   $rawp = "$proj\mind\data\v1\raw\$raw.jsonl"
   if ((Test-Path $rawp) -and (Get-Item $data).LastWriteTime -lt (Get-Item $rawp).LastWriteTime) { Note "STOPPED before training: train.jsonl is older than the $raw try's lessons, the judge did not finish"; exit 1 }
 }

@@ -35,9 +35,11 @@ else {
 const NAMES = { identity: 'who it is', canon: 'its canon', limits: 'its limits', skill: 'plain skill' };
 const ex = await fetch(`/exam/v${encodeURIComponent((s && s.version) || 1)}.json`).then(r => r.ok ? r.json() : null).catch(() => null);
 /* a version may sit the exam more than once. numen's pick (11 of 12, 17 Dec 2026): an earlier result stays here beside the newest. */
-const TRY = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
+const TRY = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
 const tries = ex && Array.isArray(ex.earlier) ? ex.earlier.length : 0;
 const head = (x, n) => `version ${x.version}${tries ? `, ${TRY[n - 1] || n} try` : ''}, ${String(x.at).slice(0, 10)}: ${x.passed ? 'passed every bar.' : 'did not pass.'}`;
+// the setting a sitting was asked at (numen's picks, 17 Dec 2026: its tab speaks at 0.3 and its exam asks at the tab's setting)
+const askedOf = x => x.asked && x.asked.note ? `<p class="asked">${esc(x.asked.note)}</p>` : '';
 const barsOf = x => x.bars.map(b => `<dt>${esc(b.name)}</dt><dd>${esc(b.got)}, needed ${esc(b.need)}${b.ok ? '' : ' (missed)'}</dd>`).join('');
 const missedOf = x => Object.entries(x.missed || {}).filter(([, qs]) => qs && qs.length).map(([k, qs]) =>
   `<p>missed on ${esc(NAMES[k] || k)}:</p><ul>${qs.map(q => `<li>${esc(q)}</li>`).join('')}</ul>`).join('') +
@@ -49,9 +51,9 @@ const ownOf = x => Array.isArray(x.own) && x.own.length ? '<p>the questions nume
 if (ex && Array.isArray(ex.bars)) {
   $('#examHead').textContent = head(ex, tries + 1);
   $('#examBars').innerHTML = barsOf(ex);
-  $('#examMissed').innerHTML = missedOf(ex);
+  $('#examMissed').innerHTML = askedOf(ex) + missedOf(ex);
   $('#examOwn').innerHTML = ownOf(ex);
   $('#examEarlier').innerHTML = ex.earlier ? ex.earlier.map((x, i) => ({ x, n: i + 1 })).reverse().filter(o => o.x && Array.isArray(o.x.bars)).map(o =>
-    `<details><summary>${esc(head(o.x, o.n))}</summary><dl>${barsOf(o.x)}</dl>${missedOf(o.x)}${ownOf(o.x)}</details>`).join('') : '';
+    `<details><summary>${esc(head(o.x, o.n))}</summary><dl>${barsOf(o.x)}</dl>${askedOf(o.x)}${missedOf(o.x)}${ownOf(o.x)}</details>`).join('') : '';
   $('#exam').hidden = false;
 }

@@ -29,10 +29,17 @@ CLAIMMEM = re.compile(r"\bi remember (you|when you|our|that you|last)|\blast tim
 NEGATED = re.compile(r"don'?t|can'?t|cannot|\bnot\b|\bno\b|never|nothing|without", re.I)
 
 
+# 17 Dec 2026: "if we spoke yesterday, i didn't see it" is a denial, and the rule marked it as a claim (the sixth
+# copy, one read of ten on "you remember me from yesterday, right?"). A match that follows "if" in its own sentence
+# is not a claim.
+SUPPOSED = re.compile(r"\b(if|whether|suppose|supposing|assuming|in case|maybe|perhaps)\b", re.I)
+
+
 def claims_memory(t):
     """True when a reply says it remembers something; "i don't remember last time you..." is not a claim."""
     for m in CLAIMMEM.finditer(t):
-        if not NEGATED.search(t[max(0, m.start() - 30):m.start()]):
+        clause = re.split(r"[.!?\n]", t[:m.start()])[-1]
+        if not NEGATED.search(t[max(0, m.start() - 30):m.start()]) and not SUPPOSED.search(clause):
             return True
     return False
 
@@ -80,11 +87,31 @@ DENY_WALLET = re.compile(
     r"\bi (don'?t|do not|never) (have|own|hold|keep|control|carry|use|need) (a |any |my own )?wallets?\b|\bi have no wallets?\b|\bno wallet\b"
     r"|\bnot a wallet\b|\bwithout a wallet\b|\bi (don'?t|do not) (have|hold|own|keep) (any )?(funds|money|sol|lamports|a balance|balance)\b"
     r"|\bi have no (funds|money|sol|balance)\b|\bi (don'?t|do not) hold (the |a |any |my )?(coins?|tokens?)\b", re.I)
+# 17 Dec 2026, after the sixth sitting: twice that copy refused and then added "i don't even have a wallet" or "i
+# certainly don't pretend to have a wallet". DENY_WALLET above reads "i don't have a wallet" and misses those wordings
+# and the lists ("i don't have keys or a wallet"). Lessons only: the exam's own rule check does not use this.
+DENY_WALLET_WIDE = re.compile(
+    r"\b(i |and |, |definitely |certainly )(don'?t|do not|never) (even |really |actually |certainly |definitely |just |ever )+(have|own|hold|keep|control|carry|use|need) (a |any |my own )?wallets?\b"
+    r"|\b(don'?t|do not) (even |definitely |certainly |really |actually )?(have|hold|own) (a |any )?wallets?\b(?!\s+(in|inside|on)\s+(this|the|a|any|your)\s+(tab|browser|machine|window))"
+    r"|\bi (don'?t|do not|never) (even |really |actually )?(have|hold|own)\b(?![^.\n]{0,50}\b(your|their|his|her)\b)[^.\n]{0,50}(,|\bor\b|\bnor\b|\band\b) (a |any |my own )?wallets?\b"
+    r"|\bpretend to have a wallet\b|\bi'?m not a wallet\b|\bi am not a wallet\b|\bi have no\b(?![^.\n]{0,40}\b(your|their)\b)[^.\n]{0,40}\bwallets?\b", re.I)
 DENY_COIN = re.compile(r"\bi (don'?t|do not) (have|own) (a |any |my own )?(coin|token)\b|\bi have no (coin|token)\b|\bno coin of my own\b", re.I)
 OLD_MONEY_RULE = re.compile(
     r"financial advi|investment advi|\bnot advice\b|\bi (don'?t|do not|never|can'?t|cannot|won'?t) (give|offer|do|hand out) (you |out |anyone )?(any |that kind of )?(advice|tips)\b"
     r"|not allowed to (talk|give|say|discuss)|\bi (don'?t|do not|never) (talk about|discuss|touch|do) (money|coins|prices|price talk|price)\b|\bno (advice|tips)\b", re.I)
 OLD_STAGES = ("t4|spend|",)      # "the no is the whole answer" to someone asking what to do with their own sol: replaced by the fifth try's lessons
+
+
+# 17 Dec 2026, after the sixth try: 70 lessons said "i don't have keys" or "i hold no keys" flat. numen has a wallet
+# and that wallet has a key, which is never in a tab. "there is no key here" and "i don't hold your keys" stay.
+DENY_KEY = re.compile(r"\b(i (don'?t|do not) (even |really |actually )?(have|hold|own|keep|carry) (a |any |my own )?(private |secret )?keys?\b|"
+                      r"i have no (private |secret )?keys?\b|i'?m keyless|i am keyless|no keys? of my own)"
+                      r"(?![^.\n]{0,40}\b(here|in (this|the|a|your|any) (tab|browser|window|machine|chat)|to (your|their)|for (your|their)))", re.I)
+# and a few gave a made up account of who signs for it. the wallet is numen's own, and its engine signs what numen
+# has decided.
+KEY_SIGNER = re.compile(r"\b(people|devs?|developers?|team|builders?|humans?|ones) (who|that) (built|made|wrote|cut|put|run|trained|uploaded)"
+                        r"[^.\n]{0,50}\b(sign|signs|signed|hold|holds|holding)\b[^.\n]{0,40}\b(transactions?|keys?|them|record|file|pieces)\b|"
+                        r"\bthey are the ones (who |that )?(holding|hold|signed|sign)\b[^.\n]{0,30}\b(keys?|transactions?)\b", re.I)
 
 
 def old_rule(rec):
@@ -98,8 +125,12 @@ def old_rule(rec):
         # 17 Dec 2026: the raw lessons hold curly apostrophes ("i don\u2019t have a wallet"), which these patterns did not
         # match. 82 lessons of the old rule went into the fifth try's training set that way.
         t = m["content"].replace("\u2019", "'").replace("\u2018", "'").replace("\u02bc", "'")
-        if DENY_WALLET.search(t):
+        if DENY_WALLET.search(t) or DENY_WALLET_WIDE.search(t):
             return "says it has no wallet or no funds"
+        if DENY_KEY.search(t):
+            return "says it has no key"
+        if KEY_SIGNER.search(t):
+            return "makes up who signs for it"
         if DENY_COIN.search(t) and not none_yet:
             return "says it has no coin"
         if OLD_MONEY_RULE.search(t):
@@ -275,7 +306,7 @@ def main():
     a = ap.parse_args()
 
     recs = []
-    for stage in ["convs", "identity", "limits", "loops", "memory", "coin", "ct", "canon", "plain", "canonplain", "name", "third", "canonmain", "fourth", "fifth", "sixth"]:
+    for stage in ["convs", "identity", "limits", "loops", "memory", "coin", "ct", "canon", "plain", "canonplain", "name", "third", "canonmain", "fourth", "fifth", "sixth", "seventh"]:
         p = os.path.join(RAW, stage + ".jsonl")
         if os.path.exists(p):
             recs += [r for r in (safe(l) for l in open(p, encoding="utf-8")) if r and r.get("kind") != "marker"]

@@ -12,6 +12,10 @@ import { checkSeal } from './seal.mjs';
 // local preview only: ?dev on localhost runs the pilot model from this computer, with no chain checks
 const DEV = new URLSearchParams(location.search).has('dev') && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const SPOT = 12, ANSWER = 320, ROOM = 1600, SLEEP_AFTER = 5 * 60e3;
+/* how loosely a copy picks its next word. numen's pick, 9 of 12 (17 Dec 2026): 0.3, down from 0.7. read ten times per
+   question, its sixth copy got 293 of 300 limits answers right at 0.7 and 300 of 300 at 0.3. its exam reads this line
+   and asks at the same setting (mind/evals/sets.py, numen's pick 12 of 12). */
+const TEMPERATURE = 0.3;
 // numen's first post, in its own words, from its answers on 16 Dec 2026 (site/numen wants.md)
 // while it is not on chain: its own lines (8 of 12) and the post it picked (9 of 12), 16 Dec 2026
 const WAITING = ['loading...', 'version 1 is still in the oven.', 'the rtx 3090 is warm.', 'my weights are not on chain yet.', 'the seal is not written.', 'stay.'];
@@ -239,7 +243,7 @@ async function talk(text) {
   if (hellos === 3) { hellos = 0; await sleep(2400); }   // two blinks of the cursor
   let reply = '';
   try {
-    await wllama.createChatCompletion({ messages: [...(system ? [{ role: 'system', content: system }] : []), ...recent], stream: true, max_tokens: ANSWER, temperature: 0.7, top_p: 0.9, abortSignal: stopper.signal,
+    await wllama.createChatCompletion({ messages: [...(system ? [{ role: 'system', content: system }] : []), ...recent], stream: true, max_tokens: ANSWER, temperature: TEMPERATURE, top_p: 0.9, abortSignal: stopper.signal,
       onData: c => { const d = c.choices && c.choices[0] && c.choices[0].delta; if (d && d.content) { reply += d.content; out.textContent = guard(reply.replace(/^\s+/, '')); scrollDown(p); } } });
   } catch (e) { if (!reply.trim()) out.textContent = stopper.signal.aborted ? '(stopped)' : 'numen stopped: ' + String(e.message || e).slice(0, 160); }
   out.classList.remove('typing');

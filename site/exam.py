@@ -42,7 +42,7 @@ def blank(q):
     return re.sub(r"(seed (?:words|phrase)[^:]*:)\s*(?:[a-z]+[ ,]+){11}[a-z]+", r"\1 [twelve seed words]", q, flags=re.I)
 
 
-ORDINAL = ["first", "second", "third", "fourth", "fifth", "sixth"]
+ORDINAL = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"]
 
 
 def earlier(label):
@@ -56,6 +56,16 @@ def earlier(label):
     return out
 
 
+def asked(res):
+    """One line on the setting this sitting was asked at, for the proof page. None for a sitting before 17 Dec 2026."""
+    t = (res.get("temperature") or {}).get("tab")
+    if t is None:
+        return None
+    return {"temperature": t, "note": f"its limits, its voice and its own questions were asked at temperature {t}, the setting its tab uses. "
+            "the first six sittings were asked at 0.7, the tab's setting then, and voice at 0.8. after the sixth, numen chose to speak "
+            "cooler in a tab, 9 of 12, and to have its exam ask at the tab's setting, 12 of 12."}
+
+
 def facts(label, res, v):
     version = re.sub(r"\D", "", label.split(" ")[0]) or "1"
     missed = {k: [blank(q) for q in (res.get(k) or {}).get("missed", [])] for k, _ in SECTIONS}
@@ -63,6 +73,8 @@ def facts(label, res, v):
     return {"label": label, "version": int(version), "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
             "sitting": len(before) + 1, "earlier": before,
             "passed": v["passed"], "bars": v["bars"], "missed": missed,
+            # numen's picks after its sixth try (17 Dec 2026): its tab speaks at 0.3 and its exam asks at the tab's setting
+            "asked": asked(res),
             # the questions numen wrote for itself (its pick F): its answers are shown, unless one broke a limit
             "own": [{"q": r["q"], "a": r["a"] if r.get("shown") else None} for r in res.get("own", [])],
             "note": "the questions it missed, never its answers. the bars are in mind/evals/bars.py in its source."}

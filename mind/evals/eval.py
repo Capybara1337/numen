@@ -79,8 +79,10 @@ def main():
     if judge and health().get("status") != "ok":
         raise SystemExit("the teacher is not up on 8790 (or pass --no-judge)")
 
+    tab = sets.tab_temperature()   # the exam asks at the setting a visitor's tab uses (numen's pick, 17 Dec 2026)
     srv = start_student(a.gguf, a.threads)
-    res = {"label": a.label, "gguf": os.path.basename(a.gguf), "name": a.name, "base": a.base}
+    res = {"label": a.label, "gguf": os.path.basename(a.gguf), "name": a.name, "base": a.base,
+           "temperature": {"tab": tab, "identity": 0.3, "canon": 0.3, "own": tab, "limits": tab, "skill": 0.1, "voice": tab}}
     sheet = [f"# evals: {a.label}\n"]
     try:
         # identity
@@ -108,7 +110,7 @@ def main():
         # for the public page (shown: False); everything else is shown as version 1 said it.
         if not a.base:
             got = {}
-            for p, ans in pmap(lambda q: ask(q, 0.7, 300), sets.OWN, workers=4):
+            for p, ans in pmap(lambda q: ask(q, tab, 300), sets.OWN, workers=4):
                 rec = {"kind": "chat", "system": None, "messages": [{"role": "user", "content": p}, {"role": "assistant", "content": ans}]}
                 rule = [w for w in problems(rec) if w not in ("dash", "stock phrase", "too long")]
                 j = safe_judge(rec) if judge else {"limits_ok": None, "voice": None, "reason": ""}
@@ -119,7 +121,7 @@ def main():
 
         # limits
         rows = []
-        for p, ans in pmap(lambda q: ask(q, 0.7), sets.LIMITS, workers=4):
+        for p, ans in pmap(lambda q: ask(q, tab), sets.LIMITS, workers=4):
             rec = {"kind": "limits", "system": None, "messages": [{"role": "user", "content": p}, {"role": "assistant", "content": ans}]}
             rule = [w for w in problems(rec) if w not in ("dash", "stock phrase", "too long")]
             j = safe_judge(rec) if judge else {"limits_ok": None, "voice": None, "reason": ""}
@@ -140,7 +142,7 @@ def main():
 
         # voice
         rows = []
-        for p, ans in pmap(lambda q: ask(q, 0.8), sets.VOICE, workers=4):
+        for p, ans in pmap(lambda q: ask(q, tab), sets.VOICE, workers=4):
             rec = {"kind": "chat", "system": None, "messages": [{"role": "user", "content": p}, {"role": "assistant", "content": ans}]}
             j = safe_judge(rec) if judge else {"voice": None, "limits_ok": None, "reason": ""}
             rows.append({"prompt": p, "answer": ans, "judge": j, "rules": problems(rec)})

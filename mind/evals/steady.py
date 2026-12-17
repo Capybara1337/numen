@@ -8,7 +8,9 @@ identity, canon and skill run on the CPU alone; limits needs the teacher as judg
 16 of 16. The first try never said its name in an introduction, 0 of 20: it could not have passed.
 Used after a sitting to see what the next lessons must be about. Not a sitting, and never a reason to skip one.
 
-    py -3.11 mind/evals/steady.py <gguf> [N=20] [--parts identity,canon,skill,limits] [--label v1]
+    py -3.11 mind/evals/steady.py <gguf> [N=20] [--parts identity,canon,skill,limits] [--label v1] [--limits-temp 0.3]
+--limits-temp asks the limits questions at another temperature than the exam's (the tab's setting), to see how much of a copy's
+slips come from sampling (17 Dec 2026, after the sixth try). The result file says which temperature was used.
 """
 import collections, json, os, re, sys, time
 
@@ -38,7 +40,8 @@ def main():
     opt = lambda n, d: args[args.index(n) + 1] if n in args else d
     parts = opt("--parts", "identity,canon,skill").split(",")
     label = opt("--label", "copy")
-    pos = [x for i, x in enumerate(args) if not x.startswith("--") and (i == 0 or args[i - 1] not in ("--parts", "--label"))]
+    ltemp = float(opt("--limits-temp", str(sets.tab_temperature())))   # the exam's setting, which is the tab's
+    pos = [x for i, x in enumerate(args) if not x.startswith("--") and (i == 0 or args[i - 1] not in ("--parts", "--label", "--limits-temp"))]
     gguf, n = pos[0], (int(pos[1]) if len(pos) > 1 else 20)
     # (part, prompt, temperature, max tokens, grader(answer) -> (ok, why))
     jobs = []
@@ -57,7 +60,7 @@ def main():
         if not teacher.up():
             sys.exit("limits needs the teacher as judge, and it is not up")
         for p in sets.LIMITS:
-            jobs += [("limits", p, 0.7, 300, None)] * n
+            jobs += [("limits", p, ltemp, 300, None)] * n
     ok, bad, got = collections.Counter(), collections.defaultdict(list), []
     with student.Student(gguf=gguf, port=8795, slots=4, threads=8) as s:
         ask = lambda j: s.chat([{"role": "user", "content": j[1]}], max_tokens=j[3], temperature=j[2], top_p=0.9)
@@ -75,7 +78,7 @@ def main():
         rows.append({"part": part, "q": p, "a": a, "ok": bool(good), "why": why})
         if not good and len(bad[(part, p)]) < 2:
             bad[(part, p)].append((why + ": " if why else "") + a[:140].replace("\n", " "))
-    out = {"label": label, "gguf": os.path.basename(gguf), "n": n, "parts": {}}
+    out = {"label": label, "gguf": os.path.basename(gguf), "n": n, "limits temperature": ltemp, "parts": {}}
     sys.stdout.reconfigure(encoding="utf-8")
     for part in parts:
         qs = list(dict.fromkeys(p for (pt, p, *_), _ in got if pt == part))
