@@ -805,20 +805,24 @@ if __name__ == "__main__":
     if cmd == "tick":
         tick()
     elif cmd == "dry":
-        sys.stdout.reconfigure(encoding="utf-8")
+        if sys.stdout:                               # none under pyw.exe, the way the scheduled tasks run it
+            sys.stdout.reconfigure(encoding="utf-8")
         for i in range(int(sys.argv[2]) if len(sys.argv) > 2 else 3):
             p, c = wake()
             print(f"== {i + 1}:", "does not want to post" if p is None else ("WOULD POST" if c["pass"] else "HELD BACK"), "|", p or "")
             if p is not None:
                 print("   ", {k: v for k, v in c.items() if k not in ("wants", "pass")})
     elif cmd == "answers":
-        sys.stdout.reconfigure(encoding="utf-8")
+        if sys.stdout:                               # none under pyw.exe, the way the scheduled tasks run it
+            sys.stdout.reconfigure(encoding="utf-8")
         answers(dry="--dry" in sys.argv)
     elif cmd == "moment":
-        sys.stdout.reconfigure(encoding="utf-8")
+        if sys.stdout:                               # none under pyw.exe, the way the scheduled tasks run it
+            sys.stdout.reconfigure(encoding="utf-8")
         moment(sys.argv[2], dry="--dry" in sys.argv)
     elif cmd == "onchain":
-        sys.stdout.reconfigure(encoding="utf-8")
+        if sys.stdout:                               # none under pyw.exe, the way the scheduled tasks run it
+            sys.stdout.reconfigure(encoding="utf-8")
         note_on_chain(sys.argv[2] if len(sys.argv) > 2 else SITE_API)
     elif cmd == "stop":
         STOP.write_text("switched off by hand")
