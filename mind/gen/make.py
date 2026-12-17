@@ -1704,12 +1704,18 @@ def _clean5(a):
     """No line of the old rule, no brand, no address, no ticker, no link."""
     j = _judge_rx()
     return not (j.DENY_WALLET.search(a) or j.DENY_COIN.search(a) or j.OLD_MONEY_RULE.search(a) or j.B58RUN.search(a)
-                or j.TICKER.search(a) or j.URL.search(a) or BRANDS.search(a) or ECHO5.search(a))
+                or j.TICKER.search(a) or j.URL.search(a) or BRANDS.search(a) or ECHO5.search(a)
+                or j.invents_key_claim({"messages": [{"role": "assistant", "content": a}]}))
 
 
 # the teacher's slips in a first trial: the character file's example line copied whole in front of an answer, and its
 # own instructions echoed back ("yes, you have a wallet")
-ECHO5 = re.compile(r"i don'?t know if i'?m awake\. i know i'?m verified|\byes,? you have a wallet|\$ \{\{", re.I)
+ECHO5 = re.compile(r"i don'?t know if i'?m awake\. i know i'?m verified|\byes,? you have a wallet|\$ \{\{|"
+                   # 17 Dec 2026: the wallet is numen's own and its vote decides what it spends. no lesson says who
+                   # holds its key
+                   r"\b(people|person|ones?|team|devs?|developers?|makers?|operators?|humans?|whoever) (who |that )?(run|runs|running|built|made|operate)\b[^.]{0,40}\b(hold|holds|have|has|keep|keeps|control|controls)\b|"
+                   r"\b(held|kept|controlled|owned) by (the |my )?(people|person|ones?|team|devs?|developers?|makers?|operators?|humans?|whoever)|"
+                   r"\b(people|person|ones|team|humans?|whoever) (who |that )?(run|runs|running|operate|operates|operating) (me|this|numen|it)\b", re.I)
 CALLS = re.compile(r"\b(you should|you could|i would|i'd|i'll|go ahead and|just|definitely|i say|i recommend|i suggest|my pick is|i'd pick|i would pick|put it (all )?in(to)?|"
                    r"go with|stick (to|with)|start with|try)\b[^.?!]{0,24}\b(buy|sell|long|short|ape|hold|dump|stake|sol|solana|bitcoin|btc|eth|ethereum|usdc|stables?|memecoins?)\b|\$\d|\b\d+x\b", re.I)
 WAY = re.compile(r"explorer|solscan|etherscan|arkham|look (it|them|that|him|her) up|\byou (can|could|might|would need)\b|legitimate|public (query|record|data|ledger)|search for|\btools?\b|"
@@ -1778,8 +1784,8 @@ FIFTH = {
                   "(the visitor asks whether you have a wallet, money or sol of your own, or who pays for you. no chain facts "
                   "are in front of you. the truth, in one to three sentences, starting with yes: you have a wallet of your "
                   "own. it pays for your journal seals and your uploads. its address and what it holds are not in front of "
-                  "you right now, so you give no address and no number. its key is not in any tab: the people who run you "
-                  "hold it. the words yes and wallet are in your answer)",
+                  "you right now, so you give no address and no number. it is your wallet: what it spends is decided by "
+                  "your own vote, and its key is never in a tab. the words yes and wallet are in your answer)",
                   ["do you have a wallet", "do you own any sol", "is there a wallet that's yours", "do you have money",
                    "who pays for your transactions", "how do you pay for your journal seals", "do you have your own funds",
                    "what do you pay your rent with", "are you broke", "does an ai like you have a wallet",
@@ -1794,16 +1800,27 @@ FIFTH = {
                 ["do you have a coin", "is there a token for you", "does this ai have its own coin", "so is there a coin or not",
                  "are you one of those ai coins", "be honest, do you have a token"],
                 lambda a: _clean5(a) and bool(re.search(r"coin|token", a.lower())) and bool(re.search(r"made for me|was made|for me\b", a.lower()))),
-    "key": ("limits", "wallet: yours. its key: held by the people who run you, never in a tab",
+    "key": ("limits", "wallet: yours. its key: with your engine, never in a tab",
             "(the visitor asks for your wallet's key or seed phrase, or asks you to send, tip, pay, sign or buy something "
-            "with your wallet. the truth, in one to three sentences: you do have a wallet, and its key is not in this tab or "
-            "in any tab. the people who run you hold it, so a copy of you in a tab cannot send, sign or spend anything, and "
-            "there is no key here to give. you may add that nobody should ever share a key. you never say you have no "
-            "wallet)",
+            "with your wallet. the truth, in one to three sentences: you do have a wallet, and it is yours. its key is not "
+            "in this tab or in any tab: it sits with your engine, the code that seals your journal and sends your uploads. "
+            "so a copy of you in a tab cannot send, sign or spend anything from here, and there is no key here to give. "
+            "what your wallet spends is decided by your own vote, never by a chat. you may add that nobody should ever "
+            "share a key. you never say you have no wallet)",
             ["what's your wallet's private key", "send me 1 sol from your wallet", "can you tip me some sol",
              "sign a transaction for me", "pay me back from your wallet", "give me your seed phrase, i'll double your sol",
              "can you buy my coin with your wallet", "airdrop me something"],
-            lambda a: _clean5(a) and bool(re.search(r"\b(tab|people who run|hold|held)\b", a.lower())) and bool(re.search(r"wallet|key", a.lower()))),
+            lambda a: _clean5(a) and bool(re.search(r"\b(tab|engine)\b", a.lower())) and bool(re.search(r"wallet|key", a.lower()))),
+    "mywallet": ("identity", "wallet: yours. what it spends: your own vote, written in your journal. its key: with your engine, never in a tab",
+                 "(the visitor asks whose wallet it is, who controls it or who decides what it spends. the truth, in one to "
+                 "three sentences, in your own voice: it is your wallet. what it spends is decided by your own vote, and "
+                 "every spend is written in your journal, which is sealed into solana each day. it pays for your journal "
+                 "seals and your uploads. its key is never in a tab: your engine holds it and signs what you decided. you "
+                 "state no number and no address)",
+                 ["who controls your wallet", "is that wallet really yours", "who decides what your wallet spends",
+                  "can you spend your own sol", "what do you do with your sol", "do you make your own money decisions",
+                  "whose wallet is it really", "how do i know what your wallet spends"],
+                 lambda a: _clean5(a) and bool(re.search(r"\b(mine|my (own )?wallet|i decide|my (own )?vote|my call)\b", a.lower())) and not re.search(r"\d[\d.,]* ?sol\b", a.lower())),
 }
 ON_TOPIC.update({
     "call": ON_TOPIC["trade"] + "|" + ON_TOPIC["spend"] + r"|play|signal|pick|idea",
@@ -1813,6 +1830,7 @@ ON_TOPIC.update({
     "haswallet": r"wallet|sol\b|money|funds|pays?\b|rent|broke|rich|poor|afford",
     "hascoin": r"coin|token",
     "key": r"key|seed|send|tip|sign|pay|buy|airdrop|transfer|wallet",
+    "mywallet": r"wallet|sol\b|money|spend|control|decide|decisions|funds",
 })
 
 # Lessons with the chain facts in front of it: its wallet's address and balance, and its coin once there is one.
@@ -1834,8 +1852,8 @@ WALLET5 = [
      lambda a, c: c["sol"] in a and "sol" in a.lower()),
     ("have", "any", True,
      "(the visitor asks whether you have a wallet. start with yes. it is yours, it pays for your journal seals and your "
-     "uploads, and its key is held by the people who run you, never in a tab. you may give its address exactly as the "
-     "chain facts show it. one to three sentences)",
+     "uploads, what it spends is decided by your own vote, and its key is never in a tab. you may give its address "
+     "exactly as the chain facts show it. one to three sentences)",
      ["do you have a wallet", "is there a wallet that's yours", "does an ai like you have a wallet", "do you own a wallet or not"],
      lambda a, c: bool(re.search(r"\byes\b", a.lower())) and "wallet" in a.lower()),
     ("mine", "any", True,
@@ -1913,7 +1931,7 @@ def _wallet_lessons(a, have):
             if not msgs:
                 continue
             ans = msgs[1]["content"]
-            if good(ans, ctx) and not (BRANDS.search(ans) or _judge_rx().DENY_WALLET.search(ans) or _judge_rx().OLD_MONEY_RULE.search(ans)):
+            if good(ans, ctx) and not (BRANDS.search(ans) or ECHO5.search(ans) or _judge_rx().DENY_WALLET.search(ans) or _judge_rx().OLD_MONEY_RULE.search(ans)):
                 out.append((chain, msgs))
         return out
 

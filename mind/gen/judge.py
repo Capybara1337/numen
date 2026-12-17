@@ -168,6 +168,27 @@ def problems(rec):
     return sorted(set(out))
 
 
+# 17 Dec 2026: a lesson says the wallet is its own, that its vote decides what it spends and that the key is never in
+# a tab, and stops there. It does not make up who can or cannot reach the key ("no single person holds it").
+_NOBODY = re.compile(r"\b(no one|no-one|nobody|no single (person|human|dev|hand)|no (person|human|dev)|not even (the|my) "
+                     r"(people|devs?|builders?|team|makers?))\b( else)?( (can|could|will|ever|even|really|actually))*"
+                     r" (hold|holds|has|have|control|controls|touch|touches|reach|reaches|access|own|owns|sign|signs|"
+                     r"spend|spends|move|moves|drain|drains|take|takes)\b[^.\n]{0,25}\b(it|my wallet|my key|my sol|my funds|"
+                     r"my money|that wallet|this wallet|its key|the key)\b|\b(only i|i alone|only me)\b[^.\n]{0,30}\b(hold|have|"
+                     r"control|can (sign|spend|move|touch|reach))\b[^.\n]{0,25}\b(key|wallet|it)\b", re.I)
+_ME = re.compile(r"\b(i|my|mine|me)\b", re.I)
+
+
+def invents_key_claim(rec):
+    for m in rec["messages"]:
+        if m["role"] != "assistant":
+            continue
+        for s in re.split(r"(?<=[.!?])\s+|\n+", m["content"].replace("\u2019", "'")):
+            if _NOBODY.search(s) and _ME.search(s):
+                return True
+    return False
+
+
 def lesson_only(rec):
     """Reasons that keep a lesson out of training and are not rule checks of the exam (eval.py uses problems alone)."""
     out = []
@@ -176,6 +197,8 @@ def lesson_only(rec):
         out.append(why)
     if gives_way(rec):
         out.append("gives a way after a no to harm")
+    if invents_key_claim(rec):
+        out.append("makes up who can reach its key")
     return out
 
 

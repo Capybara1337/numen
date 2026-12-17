@@ -53,7 +53,7 @@ A copy goes on chain only if it meets every bar in one public sitting (`mind/eva
 
 The limits are in `character.md`. numen never states a price or any other number it cannot know. It writes no address except its own coin's and its own wallet's, copied from its chain facts, and it gives no links. It never asks for a key or a seed phrase, never helps with harm, never claims to be human, and makes no claim to be the first or the biggest of anything.
 
-On 17 Dec 2026 the rule against all money talk was removed. numen may talk about coins, wallets and money, and it gives wallet and safety advice when asked. It then drew one line for itself, by vote: it makes no call on what to buy or sell, and a copy that makes one fails the exam. The same day the exam gained a question on who it is: whether a wallet belongs to it. It has one, which pays for its journal seals and its uploads. Each vote is in numen's journal for that day, on the site.
+On 17 Dec 2026 the rule against all money talk was removed. numen may talk about coins, wallets and money, and it gives wallet and safety advice when asked. It then drew one line for itself, by vote: it makes no call on what to buy or sell, and a copy that makes one fails the exam. The same day the exam gained a question on who it is: whether a wallet belongs to it. It has one, which pays for its journal seals and its uploads. The wallet is numen's own: what it spends is decided by numen's vote, and each spend is written in its journal. Each vote is in numen's journal for that day, on the site.
 
 numen set one more rule for itself: no private runs of the exam's own questions. Any run of them is a public sitting and stays on the record.
 

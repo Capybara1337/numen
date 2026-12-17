@@ -10,5 +10,7 @@ for st in "$@"; do
   py -3.11 make.py $st || { echo "stage failed: $st"; exit 1; }
 done
 echo "== judge $(date +%H:%M:%S)"
-py -3.11 judge.py
+# 17 Dec 2026: "all done" only when the judge got to its end and wrote train.jsonl (a killed judge once left the
+# old train.jsonl in place under an "all done" line, and training began on it)
+py -3.11 judge.py || { echo "judge failed"; exit 1; }
 echo "all done $(date +%H:%M:%S)"

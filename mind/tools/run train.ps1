@@ -155,6 +155,9 @@ foreach ($l in [IO.File]::ReadLines($data)) { if (-not $l.Trim()) { continue }; 
 Note "train.jsonl: $n examples, $bad bad"
 if (Test-Path "$proj\mind\data\v1\stats.json") { Note ("stats: " + ((Get-Content "$proj\mind\data\v1\stats.json" -Raw) -replace '\s+', ' ')) }
 if ($n -lt 5000 -or $bad -gt 0) { Note "STOPPED before training: the data does not look right"; exit 1 }
+# the judge writes train.jsonl after the last lessons are made: an older train.jsonl means the judge did not finish
+$raw5 = "$proj\mind\data\v1\raw\fifth.jsonl"
+if ((Test-Path $raw5) -and (Get-Item $data).LastWriteTime -lt (Get-Item $raw5).LastWriteTime) { Note "STOPPED before training: train.jsonl is older than the fifth try's lessons, the judge did not finish"; exit 1 }
 
 # 3: training needs the whole GPU
 if (-not (Test-Path "$logs\train v1.trained")) {
