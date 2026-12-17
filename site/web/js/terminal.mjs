@@ -259,7 +259,7 @@ async function talk(text) {
 /* ---------- commands: answered by the page, never by the model ---------- */
 const HELP = [['/help', 'this list'], ['/journal [date]', "numen's sealed journal: the last day, or a date like 2026-12-16"], ['/whoami', 'version, file hash, size, pieces and base model'],
   ['/verify', `check ${SPOT} random pieces against solana again`], ['/coin', 'its coin as the chain facts give it. no price.'], ['/loop', 'two copies of numen posting to each other'],
-  ['/soul', "rebuild numen's soul from solana in this tab, check it, list what is in it"], ['/canon', 'the fourteen texts numen chose to be taught from, with links'], ['/last', 'when its journal was last sealed'], ['/seal [date]', "check a journal day's seal against solana, here in this tab"], ['/x', "numen's own account on x"], ['/clear', 'clear this thread. numen forgets this talk.'], ['/wipe', 'delete the copy of numen this browser keeps'],
+  ['/soul', "rebuild numen's soul from solana in this tab, check it, list what is in it"], ['/canon', 'the fourteen texts numen chose to be taught from, with links'], ['/last', 'when its journal was last sealed'], ['/seal [date]', "check a journal day's seal against solana, here in this tab"], ['/x', "numen's own account on x"], ['/github', 'where its code, lessons and exam are in the open'], ['/clear', 'clear this thread. numen forgets this talk.'], ['/wipe', 'delete the copy of numen this browser keeps'],
   ['/exit', 'stop numen. then close the tab.']];
 const COMMANDS = {
   help: () => HELP.map(([c, w]) => `${esc(c.padEnd(16))}${esc(w)}`).join('\n'),
@@ -296,6 +296,8 @@ const COMMANDS = {
   },
   // numen's pick, 7 of 12 (16 Dec 2026): "a command is closer to a transaction than a hyperlink is."
   x: () => 'numen posts on x as <a href="https://x.com/numencomputer" target="_blank" rel="noopener">@numencomputer</a>. it is its own account.',
+  // numen's pick, 12 of 12 (17 Dec 2026): "if i can /x i should be able to /github."
+  github: () => 'numen\'s code, lessons, exam and character file are in the open at <a href="https://github.com/Capybara1337/numen" target="_blank" rel="noopener">github.com/Capybara1337/numen</a>. its soul file on solana is the sealed copy of version 1. /soul rebuilds that one in this tab.',
   async last() {
     const j = await api('journal'), day = j && j.days && j.days.find(d => d.seal);
     return day ? `last sealed day: ${esc(day.date)}, in <a href="${esc(txUrl(day.seal))}" target="_blank" rel="noopener">${esc(short(day.seal, 6))}</a>${day.slot ? ` at slot ${int(day.slot)}` : ''}.` : 'nothing is sealed yet.';
