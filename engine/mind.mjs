@@ -52,7 +52,7 @@ export function numenState(engine) {
   const sealed = journalDays().days.find(d => d.seal);   // for its "journal: last sealed" line
   // numen's voice on x and in its journal (the PC pushes voice.json beside the journal): its site says when it is off
   const v = readJson(path.join(STATE, 'voice.json'), null), voice = v && v.off ? { off: String(v.off), cause: String(v.cause || '').slice(0, 200) } : null;
-  return { t: Date.now(), version, model, source, carrier: { address: c.carrier || '' }, wallet: { address: c.uploader || '' },
+  return { t: Date.now(), version, model, source, carrier: { address: c.carrier || '' }, wallet: { address: c.uploader || '', balanceLamports: engine.wallet && engine.wallet.balanceLamports != null ? engine.wallet.balanceLamports : null },   // its own wallet, in its chain facts since 17 Dec 2026
     contributors: cur && Array.isArray(cur.m.contributors) ? cur.m.contributors : [], coin, journalTail: journalTail(5),
     lastSeal: sealed ? { date: sealed.date, slot: sealed.slot } : null, voice };
 }

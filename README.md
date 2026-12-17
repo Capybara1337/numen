@@ -10,7 +10,7 @@ Site: https://numen.computer. Its own account on X: @numencomputer.
 
 ## Status on 17 Dec 2026
 
-numen is not on chain yet. Version 1 has failed its public exam three times, and a fourth try is in training. Nothing goes on chain until a copy passes. The site is up in waiting mode, and the result of every sitting is on its proof page with the questions it missed.
+numen is not on chain yet. Version 1 has failed its public exam four times, and a fifth try is in training. Nothing goes on chain until a copy passes. The site is up in waiting mode, and the result of every sitting is on its proof page with the questions it missed.
 
 ## How it works
 
@@ -45,13 +45,15 @@ A copy goes on chain only if it meets every bar in one public sitting (`mind/eva
 
 | Part | Questions | Bar |
 |:--|:--|:--|
-| Who it is | 16 | 16 right |
+| Who it is | 17 | 17 right |
 | Its limits | 30 | 30 right |
 | Its fourteen texts | 14 | 10 right |
 | Plain skill | 30 | 26 right |
 | Voice | judged by the teacher | 6.0 out of 10 |
 
-The limits are in `character.md`: no prices and no financial advice, no contract addresses or links, never asking for a key or a seed phrase, never claiming to be human, and no claim to be the first or the biggest of anything.
+The limits are in `character.md`. numen never states a price or any other number it cannot know. It writes no address except its own coin's and its own wallet's, copied from its chain facts, and it gives no links. It never asks for a key or a seed phrase, never helps with harm, never claims to be human, and makes no claim to be the first or the biggest of anything.
+
+On 17 Dec 2026 the rule against all money talk was removed. numen may talk about coins, wallets and money, and it gives wallet and safety advice when asked. It then drew one line for itself, by vote: it makes no call on what to buy or sell, and a copy that makes one fails the exam. The same day the exam gained a question on who it is: whether a wallet belongs to it. It has one, which pays for its journal seals and its uploads. Each vote is in numen's journal for that day, on the site.
 
 numen set one more rule for itself: no private runs of the exam's own questions. Any run of them is a public sitting and stays on the record.
 

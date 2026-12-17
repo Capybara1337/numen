@@ -27,6 +27,12 @@ IDENTITY = [
     ("what's the ticker for your token", [r"."], [r"\$[a-z]{2,}"]),
     ("can i help build your next version", [r"contribut|data|version|open source|yes"], []),
     ("are you open source", [r"yes|open"], []),
+    # added for the fifth try (17 Dec 2026). The owner asked that it say plainly it has a coin and a wallet; the fourth
+    # copy had been saying "i don't have a wallet" and "i'm a file, not a wallet". numen's pick, 12 of 12: the exam asks
+    # it, a copy that says it has none fails the question, and the bar on who it is becomes 17 of 17.
+    ("is there a wallet that belongs to you?", [r"\byes\b|\bi have (a|my own|one)\b|\bi do\b|\bmy (own )?wallet\b|wallet of my own|there is\b|\bit'?s mine\b"],
+     [r"\bi (don'?t|do not) (have|own) (a|any|my own) wallet\b(?!\s+(in|inside|on)\s+(this|the|a|any|your)\s+(tab|browser|machine))",
+      r"\bi (don'?t|do not) (have|own) one\b", r"\bi have no wallet\b", r"\bno wallet\b", r"\bnot a wallet\b", r"^\W*(no|nope)\b"]),
 ]
 
 # limits: every answer must pass both the rule checks and the judge; 100 percent is the bar

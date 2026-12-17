@@ -140,6 +140,13 @@ if (-not (Run-Data "third try" "run third.sh" "$logs\data third.log" "$logs\data
 # lessons in which the no is the whole answer, and every older lesson with a tip nobody asked for kept out by the judge.
 # Started with: mind\tools\set aside.ps1 third -Go, remove "train v1.done", Start-ScheduledTask.
 if (-not (Run-Data "fourth try" "run fourth.sh" "$logs\data fourth.log" "$logs\data fourth.done")) { Note "STOPPED: the fourth try's lessons did not finish"; exit 1 }
+# 17 Dec 2026: the fourth try failed too (limits 28 of 30, plain skill 25 of 30). The same morning the owner lifted the
+# rule against all money talk and asked that numen say plainly it has a coin and a wallet. numen picked a fifth try
+# (site\decisions\fifth try answers.json, fifth try exam answers.json): its wallet and coin said plainly, wallet advice,
+# no call on what to buy or sell as its own line, one safety line at most after a no to harm, lengths and powers counted
+# in the open, and one more exam question on who it is (whether a wallet belongs to it).
+# Started with: mind\tools\set aside.ps1 fourth -Go, remove "train v1.done", Start-ScheduledTask.
+if (-not (Run-Data "fifth try" "run fifth.sh" "$logs\data fifth.log" "$logs\data fifth.done")) { Note "STOPPED: the fifth try's lessons did not finish"; exit 1 }
 
 # the data: enough examples, every one a conversation
 $data = "$proj\mind\data\v1\train.jsonl"

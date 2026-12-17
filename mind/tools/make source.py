@@ -27,7 +27,7 @@ PIECE, FEE = 3840, 5000                              # bytes a piece, lamports a
 
 CODE = [
     "mind/train.py", "mind/gen/make.py", "mind/gen/judge.py", "mind/gen/teacher.py", "mind/gen/student.py", "mind/gen/seeds.py", "mind/gen/canon_pull.py",
-    "mind/gen/sheet.py", "mind/gen/run stages.sh", "mind/gen/run v1.sh", "mind/gen/run extra.sh", "mind/gen/run more.sh", "mind/gen/run second.sh", "mind/gen/run third.sh", "mind/gen/run fourth.sh", "mind/gen/ocr pages.ps1",
+    "mind/gen/sheet.py", "mind/gen/run stages.sh", "mind/gen/run v1.sh", "mind/gen/run extra.sh", "mind/gen/run more.sh", "mind/gen/run second.sh", "mind/gen/run third.sh", "mind/gen/run fourth.sh", "mind/gen/run fifth.sh", "mind/gen/ocr pages.ps1",
     "mind/evals/eval.py", "mind/evals/sets.py", "mind/evals/bars.py", "mind/evals/held out.py", "mind/evals/steady.py",
     "mind/tools/run train.ps1", "mind/tools/train v1.sh", "mind/tools/gguf v1.sh", "mind/tools/smoke train.sh", "mind/tools/setup distro.ps1",
     "mind/tools/set aside.ps1", "mind/tools/setup train.sh", "mind/tools/setup convert.sh", "mind/tools/teacher.ps1", "mind/tools/fetch.sh", "mind/tools/browser speed.py",

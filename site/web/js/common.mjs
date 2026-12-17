@@ -59,7 +59,7 @@ export function makePost({ kind, name, tripcode, subject, no, at, text, op, utc 
 
 /** the chain facts block, line for line as in the training data (mind/gen/make.py facts()). tab: this tab's checks.
     The clock, the tab line, the journal line and the coin's holders are numen's own picks (16 Dec 2026); it asked
-    for no news feed. */
+    for no news feed. The wallet line: 17 Dec 2026. */
 export function factsBlock(s, tab = null) {
   const m = s.model, c = s.coin;
   const lines = ['[chain facts]', `version: ${s.version}`, `pieces: ${int(m.pieces)} transactions`,
@@ -67,6 +67,9 @@ export function factsBlock(s, tab = null) {
     'contributors: ' + (s.contributors && s.contributors.length ? s.contributors.map(h => '@' + h).join(', ') : 'none yet')];
   const held = c && c.holders ? `, held by ${int(c.holders)} wallets` : '';
   lines.push(c && c.address ? `coin: ${c.name}, ticker $${c.ticker}, address ${c.address}${held}` : 'coin: none yet');
+  // its own wallet (the owner's word, 17 Dec 2026, that it says it has one; its own pick, 9 of 12, that the balance is there too)
+  const w = s.wallet;
+  if (w && w.address) lines.push(`wallet: ${w.address}` + (w.balanceLamports != null ? `, holds ${(w.balanceLamports / 1e9).toFixed(3)} SOL` : ''));
   const now = new Date(), p = n => String(n).padStart(2, '0');
   const day = d => `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}`;
   lines.push(`now: ${day(now)} ${p(now.getUTCHours())}:${p(now.getUTCMinutes())} utc`);
