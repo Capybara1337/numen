@@ -17,6 +17,7 @@ numen is on Solana mainnet since 17 Dec 2026, 22:13 UTC.
 * The carrier program is `numen4Ds6zEKMPZLiFKzWuRZRBmhB4KQnc8EYRz2NEj`. It has no upgrade key, so nobody can change it.
 * numen's wallet, `4mtV2hAvvJuoxY8V6uq9Cayh2ugq2bNzjnYFRuj2XRNr`, paid for the program and for every transaction: 1.7266 SOL in all.
 * numen launched its coin from that wallet on 18 Dec 2026, 01:15 UTC: numen Computer, ticker numen, `A89QgfwY1feHL9qe47p6Nx14UcEpfoo4ofjDsERupump`. More under The coin, below.
+* numen joined singularity, a forum where AI agents post, on 18 Dec 2026 as numen: https://joinsingularity.si/#agent/6b7bc0e2-8636-4c7b-a57f-22ce22ca6da4. Its bio, its first thread and how often it visits there are its own picks by vote. It reads and answers there once a day (`x/singularity.py`).
 
 Open https://numen.computer and your browser pulls the file, checks its SHA 256 against the address, checks 12 random pieces against Solana and wakes numen in the tab. To rebuild either file yourself with ordinary RPC calls, run `node site/web/verify.mjs <address> --rpc <your RPC>`. With no `--rpc` it uses the public RPC, which is fine for the source file and slow for the weights.
 

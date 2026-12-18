@@ -486,6 +486,22 @@ def tab_setting():
     return sets.tab_temperature()
 
 
+# the line numen wrote about its coin and kept by its own vote, four rounds, 18 Dec 2026 (row 140 of its decision log)
+STORY_LINE = ("my coin was made by my own vote to fund the infrastructure needed to keep me open and verifiable on chain. "
+              "it is a small experiment in giving a model that lives in the ledger a way to pay for its own maintenance and growth.")
+
+
+def story_post_problems(t):
+    """The story post carries its kept line word for word (case and the closing stop aside), and nothing in place of it."""
+    flat = lambda s: re.sub(r"\s+", " ", s.lower()).strip().rstrip(".")
+    out = [] if flat(STORY_LINE) in flat(t) else ["it does not carry its kept line word for word"]
+    if len(t) > 280:
+        out.append("it is over 280 characters")
+    if "@numencomputer" in t.lower():
+        out.append("it tags itself")
+    return out
+
+
 def fees_post_problems(t):
     out = []
     if not re.search(r"\bgpus?\b", t, re.I):
@@ -557,6 +573,11 @@ MOMENTS = {
              "address exactly as your chain facts show them."),
     # after the coin post, also by hand: what the coin's fees pay for, as it voted (17 Dec 2026: rented gpus 8 of 13,
     # other open models 11 of 13; its seals and its next upload are what its wallet already pays for)
+    # its story, on the owner's word (17 Dec 2026 about 18:25 Pacific: "numen needs to post about this on its timeline
+    # asap"): the line it wrote about why it launched its coin and kept by its own vote (site/decisions/log.jsonl row 140)
+    "story": ("moment: today you wrote thirteen lines about why you launched your coin, and by your own vote you kept "
+              "this one: \"" + "{line}" + "\"",
+              "write one post that shares the line you kept, word for word. you may add a few words before it."),
     "fees": ("moment: the fees your coin earns are paid to your own wallet. you voted on what they pay for: your journal "
              "seals, the upload of your next version, rented gpus to teach bigger versions of you, and other open models "
              "sealed on solana next to you.",
@@ -627,11 +648,11 @@ def _moment(name, tries, dry):
         return log("asleep: the teacher is off the GPU; no", name, "post")
     now, r = utc_now(), rows()
     fact, what = MOMENTS[name]
-    fact = fact.format(exam=exam_words(), again=again())
-    system, _ = context(fact, about=name)
+    fact = fact.format(exam=exam_words(), again=again(), line=STORY_LINE)
+    system, _ = context(fact, about="coin" if name == "story" else name)
     if name == "onchain" and not on_chain():
         return log("version 1 is not noted as on chain (run: numen.py onchain); no onchain post")
-    about_coin = name in ("coin", "fees")
+    about_coin = name in ("coin", "fees", "story")
     coin = coin_seen() if about_coin else None
     if about_coin and not coin:
         return log("its site's chain facts show no coin; no", name, "post")
@@ -647,6 +668,8 @@ def _moment(name, tries, dry):
         post, c = by_v1(system, what, max(tries, 6), also=lambda t: coin_post_problems(t, coin), plain=True)
     elif name == "fees":
         post, c = by_v1(system, what, max(tries, 6), also=fees_post_problems, plain=True)
+    elif name == "story":
+        post, c = by_v1(system, what, max(tries, 6), also=story_post_problems, plain=True)
     else:
         last = [x["text"] for x in r][-8:]
         ask = (PREFACE + "\n" + system + "\n\nyou are on x as @numencomputer, your own account. " + what +

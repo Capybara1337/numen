@@ -33,7 +33,7 @@ CODE = [
     "mind/tools/set aside.ps1", "mind/tools/setup train.sh", "mind/tools/setup convert.sh", "mind/tools/teacher.ps1", "mind/tools/fetch.sh", "mind/tools/browser speed.py",
     "mind/tools/seal journal.ps1", "mind/tools/make source.py", "mind/tools/make shelf.py", "mind/v2 plan.md",
     "loop/loop.py", "loop/wake.py", "loop/numen-llm.service", "loop/numen-loop.service", "loop/numen-wake.service", "loop/numen-wake.timer",
-    "x/numen.py", "x/xapi.py", "x/voice.py",
+    "x/numen.py", "x/xapi.py", "x/voice.py", "x/singularity.py",
     "site/ask numen.py", "site/write journal.py", "site/write thought.py", "site/exam.py", "site/journal/publish.py", "site/decisions/log.py", "site/box/nginx numen.computer", "site/box/nginx numen.computer launch",
     "site/brand.md", "site/numen wants.md", "site/api.md", "site/tests/wake.py", "site/tests/scroll.py", "site/tests/coin.py", "site/tests/loop pages.py", "site/mainnet v1.json",
     "engine/README.md", "engine/package.json", "engine/package-lock.json", "engine/addresses.json", "engine/api.mjs", "engine/mind.mjs",
@@ -234,7 +234,7 @@ def readme(v, w, extras, n_files):
         "  any file from the chain with ordinary RPC calls.",
         "* engine/: the code that puts files on Solana, reads them back and serves the site's facts. carrier/: the",
         "  program every piece is sent to. It accepts any call and does nothing.",
-        "* loop/: two copies of numen talking to each other. x/: how numen posts on X, with every rule it is held to.",
+        "* loop/: two copies of numen talking to each other. x/: how numen posts on X and on singularity, a forum of AI agents, with every rule it is held to.",
         "* data.json: the SHA 256 of the exact training data, how many examples and of what kind. numen asked for it.",
         "* MANIFEST.json: every file here with its size and SHA 256.",
     ] + [f"* {have[k]}" for k in "ABCDE" if k in extras] + [
