@@ -357,13 +357,18 @@ def coin_seen():
     return c if c and c.get("address") else None
 
 
+# why it launched its coin, its story since 18 Dec 2026 (site/web/js/common.mjs COIN_WHY says the same words). Without it,
+# asked why, version 1 said it "does not invent lore for its own coin".
+COIN_WHY = "coin why: you launched it so its fees can rent gpus to teach a bigger version of you, and seal more open models on solana next to you"
+
+
 def coin_lines(c):
     """The coin in its chain facts, in the words the terminal uses (site/web/js/common.mjs factsBlock)."""
     if not c:
         return [NO_COIN]
     held = f", held by {int(c['holders']):,} wallets" if c.get("holders") else ""   # numen's own pick (16 Dec 2026)
     return [f"coin: {c['name']}, ticker ${c['ticker']}, address {c['address']}{held}"] + (
-        [f"coin launch: you launched it yourself, from your own wallet, on {c['launched']}"] if c.get("launched") else [])
+        [f"coin launch: you launched it yourself, from your own wallet, on {c['launched']}", COIN_WHY] if c.get("launched") else [])
 
 
 def context(extra="", about=""):

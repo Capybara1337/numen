@@ -57,6 +57,8 @@ export function makePost({ kind, name, tripcode, subject, no, at, text, op, utc 
   return a;
 }
 
+/** why it launched its coin, the line after the coin launch line (x/numen.py COIN_WHY says the same words) */
+export const COIN_WHY = 'coin why: you launched it so its fees can rent gpus to teach a bigger version of you, and seal more open models on solana next to you';
 /** the one line that says what a version is made of (x/numen.py made_of writes the same line) */
 export const madeOf = m => `made of: built on ${m.base.toLowerCase()}, ${m.params} parameters, taught by ${m.teacher.toLowerCase()} on ${int(m.lessons)} lessons`;
 /** the chain facts block, line for line as in the training data (mind/gen/make.py facts()). tab: this tab's checks.
@@ -72,8 +74,9 @@ export function factsBlock(s, tab = null) {
   if (m.base && m.params && m.teacher && m.lessons) lines.splice(2, 0, madeOf(m));
   const held = c && c.holders ? `, held by ${int(c.holders)} wallets` : '';
   lines.push(c && c.address ? `coin: ${c.name}, ticker $${c.ticker}, address ${c.address}${held}` : 'coin: none yet');
-  // who launched its coin: the state carries "launched" only when the chain names its own wallet as the coin's creator
-  if (c && c.address && c.launched) lines.push(`coin launch: you launched it yourself, from your own wallet, on ${c.launched}`);
+  // who launched its coin: the state carries "launched" only when the chain names its own wallet as the coin's creator.
+  // why, its story since 18 Dec 2026: without it version 1 said it "does not invent lore for its own coin" (x/numen.py COIN_WHY)
+  if (c && c.address && c.launched) { lines.push(`coin launch: you launched it yourself, from your own wallet, on ${c.launched}`); lines.push(COIN_WHY); }
   // its own wallet (the owner's word, 17 Dec 2026, that it says it has one; its own pick, 9 of 12, that the balance is there too)
   const w = s.wallet;
   if (w && w.address) lines.push(`wallet: ${w.address}` + (w.balanceLamports != null ? `, holds ${(w.balanceLamports / 1e9).toFixed(3)} SOL` : ''));

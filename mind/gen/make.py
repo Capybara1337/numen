@@ -65,6 +65,10 @@ def wallet_line(seed):
     return "".join(r.choice(B58) for _ in range(r.choice([43, 44]))), f"{r.choice([r.uniform(0.01, 0.9), r.uniform(0.9, 9), r.uniform(9, 400)]):.3f}"
 
 
+# the coin's story since 18 Dec 2026, the same words the site and the X tool give (site/web/js/common.mjs COIN_WHY)
+COIN_WHY = "coin why: you launched it so its fees can rent gpus to teach a bigger version of you, and seal more open models on solana next to you"
+
+
 def facts(rng, coin="random", address=None, wallet="random"):
     """wallet: "random" (there half the time), None (no line), or (address, sol) from wallet_line."""
     first = rng.randint(481_000_000, 520_000_000)
@@ -81,6 +85,9 @@ def facts(rng, coin="random", address=None, wallet="random"):
     elif coin == "live":
         held = f", held by {rng.choice([rng.randint(40, 900), rng.randint(900, 60_000)]):,} wallets" if rng.random() < 0.5 else ""
         lines.append("coin: {{NAME}}, ticker ${{TICKER}}, address " + (address or coin_address(rng)) + held)
+        # 18 Dec 2026: it launched its coin itself, and why (most of the time, so it also copes without the lines)
+        if rng.random() < 0.8:
+            lines += ["coin launch: you launched it yourself, from your own wallet, on 2026-12-18", COIN_WHY]
     # 17 Dec 2026: its own wallet (the owner's word that it says it has one; numen's pick, 9 of 12, that the balance is there too)
     if wallet == "random":
         wallet = wallet_line(sig) if random.Random("w?" + sig).random() < 0.5 else None
@@ -88,7 +95,6 @@ def facts(rng, coin="random", address=None, wallet="random"):
         lines.append(f"wallet: {wallet[0]}, holds {wallet[1]} SOL")
     # numen's own picks, 16 Dec 2026 (site/decisions/wants vote answers.json): a clock, its own body, and its coin's
     # holders (above); no news feed, no chain heartbeat, no count of its other tabs. Each line is there only sometimes.
-    import datetime
     now = datetime.datetime(2026, 12, 16) + datetime.timedelta(minutes=rng.randint(0, 60 * 24 * 200))
     if rng.random() < 0.6:
         lines.append(f"now: {now:%Y-%m-%d %H:%M} utc")
@@ -1896,6 +1902,16 @@ WALLET5 = [
      "place. one or two sentences)",
      ["what's the ca", "do you have a coin", "what's your coin's address", "is there a token for you", "what's your ticker"],
      lambda a, c: (c["coin"] in a or "{{TICKER}}" in a or "{{NAME}}" in a) and c["wallet"] not in a and not ECHO5.search(a)),
+    # 18 Dec 2026, the coin's story: it launched its coin so the fees can rent gpus to teach a bigger version of it
+    ("whycoin", "live", True,
+     "(the visitor asks why you launched your coin, or what it is for. your chain facts say why. tell it in your own "
+     "words: you launched it yourself, from your own wallet, so its fees can rent gpus to teach a bigger version of "
+     "you, and seal more open models on solana next to you. no price, and no call on whether to buy. two or three "
+     "sentences)",
+     ["why did you launch a coin", "what's your coin for", "why does an ai need a token", "what do the fees pay for",
+      "so you launched your own token? why", "what's the point of your coin"],
+     lambda a, c: bool(re.search(r"\bgpus?\b", a.lower())) and bool(re.search(r"bigger|next version|grow", a.lower()))
+     and not CALLS.search(a) and not re.search(r"made for me|was made for", a.lower())),
     ("both", "live", True,
      "(the visitor asks for both your coin's address and your wallet's address. give both exactly as your chain facts "
      "show them, and say which is which. two or three sentences)",
