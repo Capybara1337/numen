@@ -136,15 +136,19 @@ def my_id():
 
 def mentions(since_id=None, limit=20):
     """What people wrote to the account: posts that mention it and replies to its posts, oldest first.
-    Each is {"id", "text", "author", "author_id", "at", "conversation"}. A read: it costs."""
+    Each is {"id", "text", "author", "author_id", "at", "conversation"}; "text" is the whole post, a long one too.
+    A read: it costs."""
     params = {"max_results": max(5, min(100, limit)), "expansions": "author_id", "user.fields": "username",
-              "tweet.fields": "author_id,created_at,conversation_id"}
+              "tweet.fields": "author_id,created_at,conversation_id,note_tweet"}
     if since_id:
         params["since_id"] = since_id
     d = _call("GET", f"/users/{my_id()}/mentions", params=params)
     _note("mentions")
     names = {u["id"]: u.get("username", "?") for u in (d.get("includes") or {}).get("users", [])}
-    out = [{"id": t["id"], "text": t.get("text", ""), "author": names.get(t.get("author_id"), "?"), "author_id": t.get("author_id"),
+    # a long post: "text" is only its first 280 characters and the whole of it is in note_tweet. (18 Dec 2026: X refused
+    # an answer under a long post that named the account only further down than those 280, with a 403.)
+    whole = lambda t: (t.get("note_tweet") or {}).get("text") or t.get("text", "")
+    out = [{"id": t["id"], "text": whole(t), "author": names.get(t.get("author_id"), "?"), "author_id": t.get("author_id"),
             "at": t.get("created_at"), "conversation": t.get("conversation_id")} for t in d.get("data") or []]
     return sorted(out, key=lambda t: int(t["id"]))
 

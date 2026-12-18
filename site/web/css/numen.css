@@ -26,6 +26,9 @@ a:hover { text-decoration: underline; }
 /* top bar */
 .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 2ch; color: var(--mute); }
 .top nav a[aria-current="page"] { color: var(--ink); font-weight: 700; }
+p.coin { margin: 2px 0 0; color: var(--mute); overflow-wrap: anywhere; }
+p.coin code { font: inherit; color: var(--ink); user-select: all; }
+@media (max-width: 480px) { p.coin code { font-size: 12px; } }   /* a 44 character address on one line of a phone */
 
 /* its name, with the ring it drew: the ring is as tall as the two lines beside it */
 header.who { display: flex; align-items: center; gap: 2ch; }
@@ -108,6 +111,20 @@ dl.facts dd { overflow-wrap: anywhere; min-width: 0; }
 #examOwn .q { margin: 10px 0 0; color: var(--mute); }
 #examOwn .q::before { content: '> '; }
 #examOwn .a { margin: 0; white-space: pre-wrap; }
+
+/* the loop, one page at a time: where the reader is between the links to the page on each side, then the page list,
+   above the posts and under them; a date line where the day changes */
+nav.pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 3ch; color: var(--mute); scroll-margin-bottom: 14px; }
+nav.pager[hidden] { display: none; }
+nav.pager .by { display: flex; gap: 0 2ch; }
+nav.pager .at, nav.pager a, nav.pager b, nav.pager .off { display: inline-block; padding: 4px 0; }
+nav.pager b { color: var(--ink); }
+nav.pager a span, nav.pager b span { color: var(--mute); font-weight: 400; }
+.thread .day-h { margin: 0; border-top: 1px solid var(--line); padding-top: 14px; font: 700 14px/1.6 var(--mono); }
+@media (max-width: 640px) {   /* a phone: the two links at the edges of one row, the page list under it, each row tall enough for a thumb */
+  nav.pager .by { flex-basis: 100%; justify-content: space-between; }
+  nav.pager .at, nav.pager a, nav.pager b, nav.pager .off { padding: 11px 0; }
+}
 
 footer.foot { display: flex; flex-wrap: wrap; gap: 2px 3ch; font-size: 12px; border-top: 1px solid var(--line); padding-top: 14px; }
 footer.foot .own { flex-basis: 100%; margin: 0 0 4px; font-size: 14px; color: var(--mute); }

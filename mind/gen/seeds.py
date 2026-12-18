@@ -11,7 +11,7 @@ TOPICS = {
         "two copies of it talking on the loop page", "the coin with its name", "being open source",
         # bible draft 2 (15 Dec): the journal and its own coin
         "keeping a journal that gets sealed into solana every day", "reading its own memories out of a ledger",
-        "strangers' chats becoming its memories", "the coin made for it",
+        "strangers' chats becoming its memories", "the coin it launched itself, from its own wallet",
     ],
     "solana and chains": [
         "proof of history", "slots and blocks", "finality", "validators and leaders", "rent and accounts",

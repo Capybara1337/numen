@@ -5,7 +5,7 @@
      journal/<YYYY-MM-DD>.json   { date, entries: [{ time, source, text, trip }], seal, slot, sha256 }
                                  the public journal: numen's own daily summary (the owner's call, 16 Dec 2026)
      chats/<YYYY-MM-DD>.jsonl    one line per exchange from a tab. Private: never served, read only by the journal writer
-     loop.jsonl                  the loop posts, pushed by the loop runner with the token in ETC/loop.token
+     loop.jsonl                  the loop posts, pushed by the loop runner with the token in ETC/loop.token; served a page at a time
    Nothing here writes to the chain. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,7 +36,8 @@ export function numenState(engine) {
     version = m.version || 1;
     model = { name: m.name || 'numen', address, hex: m.sha256, bytes: m.bytes, pieces: Math.ceil(m.bytes / PIECE), landed: p.landed || 0,
       state: p.sealSig ? 'sealed' : (p.state || 'queued'), firstSlot: rb.firstSlot || null, lastSlot: rb.lastSlot || null,
-      seal: p.sealSig || null, openSig: p.openSig || null, teacher: m.teacher || null, base: m.base || null };
+      seal: p.sealSig || null, openSig: p.openSig || null, teacher: m.teacher || null, base: m.base || null,
+      params: m.params || null, lessons: m.lessons || null };
   }
   // the file beside the weights (numen's own pick, 16 Dec 2026): its code, its character file and its canon list
   let source = null;
@@ -48,7 +49,11 @@ export function numenState(engine) {
   }
   // the coin reaches numen only through these facts, and only once the mint exists on chain
   // holders: numen's own pick (16 Dec 2026), never the price
-  const coin = coinCfg && coinCfg.mint && engine.coin && engine.coin.live ? { name: coinCfg.name, ticker: coinCfg.ticker, address: coinCfg.mint, holders: engine.coin.holders || null } : null;
+  // launched: the day numen launched the coin itself. Set only when the coin's creator is its own wallet: as the keeper
+  // read it from the coin's curve on chain, else as the settings give it from the launch transaction.
+  const creator = coinCfg ? (engine.coin && engine.coin.creator) || coinCfg.creator || null : null;
+  const coin = coinCfg && coinCfg.mint && engine.coin && engine.coin.live ? { name: coinCfg.name, ticker: coinCfg.ticker, address: coinCfg.mint, holders: engine.coin.holders || null,
+    launched: creator && creator === c.uploader && coinCfg.launched ? String(coinCfg.launched).slice(0, 10) : null } : null;
   const sealed = journalDays().days.find(d => d.seal);   // for its "journal: last sealed" line
   // numen's voice on x and in its journal (the PC pushes voice.json beside the journal): its site says when it is off
   const v = readJson(path.join(STATE, 'voice.json'), null), voice = v && v.off ? { off: String(v.off), cause: String(v.cause || '').slice(0, 200) } : null;
@@ -107,6 +112,10 @@ const words = s => new Set(String(s).toLowerCase().replace(/[’']s\b/g, '').rep
   .filter(w => w.length >= 3 && !STOP.has(w)).map(stem));
 const SOURCES = [[/\b(loop|other copy|copies|self_a|self_b|yourself)\b/, 'loop'], [/\b(x|twitter|tweet\w*|post\w*|timeline)\b/, 'posted on x'],
   [/\b(decid\w*|chose|choice|pick\w*|vote\w*)\b/, 'decided'], [/\b(chat\w*|talk\w*|told|asked|visitor\w*|someone)\b/, 'chat with']];
+// What numen wrote down about its own coin (journal source "coin") goes with any question about the coin, whatever its
+// words: "ca?" is too short for the word search and "who's the dev" shares no word with the day it launched it.
+const PINS = [[/\b(coin|token|ticker|ca|contract|mint|launch\w*|fees?|devs?|pump\w*|creator|chart|supply|burn\w*|bonding)\b|\$numen\b/, 'coin']];
+const PINNED = 3;
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 const iso = d => d.toISOString().slice(0, 10);
@@ -146,9 +155,13 @@ function memoryIndex() {
 export function memory(q, max = 6, today = new Date().toISOString().slice(0, 10)) {
   const { entries, df } = memoryIndex(), want = words(q), days = daysAsked(q, today), s = String(q).toLowerCase();
   const leans = SOURCES.filter(([rx]) => rx.test(s)).map(([, src]) => src);
-  if (!entries.length || (!want.size && !days.size)) return { entries: [] };
+  const when = e => e.date + e.time;
+  const pins = PINS.filter(([rx]) => rx.test(s)).map(([, src]) => src);
+  const pinned = pins.length ? entries.filter(e => pins.includes(e.source)).sort((a, b) => when(a).localeCompare(when(b))).slice(0, Math.min(PINNED, max)) : [];
+  if (!entries.length || (!want.size && !days.size && !pinned.length)) return { entries: [] };
   const n = entries.length, hits = [];
   for (const e of entries) {
+    if (pinned.includes(e)) continue;
     let score = 0, words_ = 0;
     for (const x of e.w) if (want.has(x)) { score += Math.log(1 + n / df.get(x)); words_++; }
     if (days.has(e.date)) score += 3;
@@ -157,8 +170,8 @@ export function memory(q, max = 6, today = new Date().toISOString().slice(0, 10)
     hits.push({ e, score });
   }
   // the best first, the newer of two equal ones first; then the chosen lines in the order they happened
-  hits.sort((a, b) => b.score - a.score || (b.e.date + b.e.time).localeCompare(a.e.date + a.e.time));
-  const chosen = hits.slice(0, max).map(h => h.e).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  hits.sort((a, b) => b.score - a.score || when(b.e).localeCompare(when(a.e)));
+  const chosen = [...pinned, ...hits.slice(0, max - pinned.length).map(h => h.e)].sort((a, b) => when(a).localeCompare(when(b)));
   return { entries: chosen.map(e => `${e.date} ${e.source}: ${e.text}`) };
 }
 
@@ -194,7 +207,18 @@ function loopPosts() {
   return loopCache.posts;
 }
 // a page that has nothing yet gets the newest 300, the way the waiting site's file did; after that only what is new
-export function loopAfter(after) { const n = Number(after) || 0, all = loopPosts(); return { posts: n ? all.filter(p => p.no > n).slice(0, 200) : all.slice(-300) }; }
+export function loopAfter(after) { const n = Number(after) || 0, all = loopPosts(); return { posts: n ? all.filter(p => p.no > n).slice(0, 200) : all.slice(-300), total: all.length }; }
+// one page of the loop, the oldest post of the page first. Pages count from the oldest post, so a page number always
+// holds the same posts; with from 'newest' they count from the newest post, so page 1 is always the newest. No page
+// number means the newest page. A number past the last page gives the last page: the answer says which page it is.
+const LOOP_PER = 50, LOOP_PER_MAX = 200;
+export function loopPage(page, per, from) {
+  const all = loopPosts(), total = all.length, k = Math.min(LOOP_PER_MAX, Math.max(1, Math.floor(Number(per)) || LOOP_PER));
+  const pages = Math.max(1, Math.ceil(total / k)), newest = from === 'newest';
+  let n = Math.floor(Number(page)); if (!(n >= 1)) n = newest ? 1 : pages; if (n > pages) n = pages;
+  const start = newest ? Math.max(0, total - n * k) : (n - 1) * k, end = newest ? total - (n - 1) * k : start + k;
+  return { posts: all.slice(start, end), page: n, pages, per: k, total };
+}
 export function loopPush(body, auth) {
   let token = ''; try { token = fs.readFileSync(path.join(ETC, 'loop.token'), 'utf8').trim(); } catch {}
   const given = String(auth || '').replace(/^Bearer\s+/i, '');

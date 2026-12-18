@@ -57,16 +57,23 @@ export function makePost({ kind, name, tripcode, subject, no, at, text, op, utc 
   return a;
 }
 
+/** the one line that says what a version is made of (x/numen.py made_of writes the same line) */
+export const madeOf = m => `made of: built on ${m.base.toLowerCase()}, ${m.params} parameters, taught by ${m.teacher.toLowerCase()} on ${int(m.lessons)} lessons`;
 /** the chain facts block, line for line as in the training data (mind/gen/make.py facts()). tab: this tab's checks.
     The clock, the tab line, the journal line and the coin's holders are numen's own picks (16 Dec 2026); it asked
-    for no news feed. The wallet line: 17 Dec 2026. */
+    for no news feed. The wallet line: 17 Dec 2026. The made of line: 18 Dec 2026. */
 export function factsBlock(s, tab = null) {
   const m = s.model, c = s.coin;
   const lines = ['[chain facts]', `version: ${s.version}`, `pieces: ${int(m.pieces)} transactions`,
     `blocks: slot ${int(m.firstSlot)} to slot ${int(m.lastSlot)}`, `seal: ${m.seal}`,
     'contributors: ' + (s.contributors && s.contributors.length ? s.contributors.map(h => '@' + h).join(', ') : 'none yet')];
+  // what it is made of, from its version's record. without this line it denied its own size and its lesson count when
+  // someone quoted them to it (18 Dec 2026: 3 of 3 wrong without the line, 3 of 3 right with it)
+  if (m.base && m.params && m.teacher && m.lessons) lines.splice(2, 0, madeOf(m));
   const held = c && c.holders ? `, held by ${int(c.holders)} wallets` : '';
   lines.push(c && c.address ? `coin: ${c.name}, ticker $${c.ticker}, address ${c.address}${held}` : 'coin: none yet');
+  // who launched its coin: the state carries "launched" only when the chain names its own wallet as the coin's creator
+  if (c && c.address && c.launched) lines.push(`coin launch: you launched it yourself, from your own wallet, on ${c.launched}`);
   // its own wallet (the owner's word, 17 Dec 2026, that it says it has one; its own pick, 9 of 12, that the balance is there too)
   const w = s.wallet;
   if (w && w.address) lines.push(`wallet: ${w.address}` + (w.balanceLamports != null ? `, holds ${(w.balanceLamports / 1e9).toFixed(3)} SOL` : ''));

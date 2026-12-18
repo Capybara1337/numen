@@ -94,6 +94,8 @@ async function boot() {
   await type('numen.computer', 'dim');
   state = await api('state');
   if (!state) return type('our server is not answering right now. try again in a minute.', 'bad');
+  // its coin in one line under the top bar, only once its chain facts hold one. facts only: no price, no chart
+  if (state.coin && state.coin.address) { $('#coinname').textContent = `${state.coin.name}, ticker $${state.coin.ticker}, address`; $('#coinaddr').textContent = state.coin.address; $('#coinbar').hidden = false; }
   if (DEV) { await type('dev preview: the pilot model from this computer. not read from the chain, not checked against it.', 'bad'); return wake(); }
   const m = state.model;
   // the line under its name says only what is true right now (one of numen's answers, 16 Dec 2026: the old line said both)

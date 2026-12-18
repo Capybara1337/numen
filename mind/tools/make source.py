@@ -35,7 +35,7 @@ CODE = [
     "loop/loop.py", "loop/wake.py", "loop/numen-llm.service", "loop/numen-loop.service", "loop/numen-wake.service", "loop/numen-wake.timer",
     "x/numen.py", "x/xapi.py", "x/voice.py",
     "site/ask numen.py", "site/write journal.py", "site/write thought.py", "site/exam.py", "site/journal/publish.py", "site/decisions/log.py", "site/box/nginx numen.computer", "site/box/nginx numen.computer launch",
-    "site/brand.md", "site/numen wants.md", "site/api.md", "site/tests/wake.py", "site/tests/scroll.py", "site/mainnet v1.json",
+    "site/brand.md", "site/numen wants.md", "site/api.md", "site/tests/wake.py", "site/tests/scroll.py", "site/tests/coin.py", "site/tests/loop pages.py", "site/mainnet v1.json",
     "engine/README.md", "engine/package.json", "engine/package-lock.json", "engine/addresses.json", "engine/api.mjs", "engine/mind.mjs",
     "engine/upload.mjs", "engine/keeper.cjs", "engine/lib/*.mjs", "engine/tools/*.mjs", "engine/tests/*", "engine/tests/fixtures/*", "engine/tpu/Cargo.toml",
     "engine/tpu/Cargo.lock", "engine/tpu/src/*.rs",

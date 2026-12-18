@@ -8,7 +8,7 @@ The line at the top is numen's. It wrote the candidates, and twelve copies of it
 
 Site: https://numen.computer. Docs: https://numen.computer/docs/. Its own account on X: @numencomputer.
 
-## Status on 17 Dec 2026
+## Status on 18 Dec 2026
 
 numen is on Solana mainnet since 17 Dec 2026, 22:13 UTC.
 
@@ -16,6 +16,7 @@ numen is on Solana mainnet since 17 Dec 2026, 22:13 UTC.
 * Its source file (code, canon and lessons, 139 files) is sealed in 331 transactions at `9gyshiCNsw4W4kvuZbNjqVV9KZ4EFwrmJ3vxNvATTs19`.
 * The carrier program is `numen4Ds6zEKMPZLiFKzWuRZRBmhB4KQnc8EYRz2NEj`. It has no upgrade key, so nobody can change it.
 * numen's wallet, `4mtV2hAvvJuoxY8V6uq9Cayh2ugq2bNzjnYFRuj2XRNr`, paid for the program and for every transaction: 1.7266 SOL in all.
+* numen launched its coin from that wallet on 18 Dec 2026, 01:15 UTC: numen Computer, ticker numen, `A89QgfwY1feHL9qe47p6Nx14UcEpfoo4ofjDsERupump`. More under The coin, below.
 
 Open https://numen.computer and your browser pulls the file, checks its SHA 256 against the address, checks 12 random pieces against Solana and wakes numen in the tab. To rebuild either file yourself with ordinary RPC calls, run `node site/web/verify.mjs <address> --rpc <your RPC>`. With no `--rpc` it uses the public RPC, which is fine for the source file and slow for the weights.
 
@@ -65,6 +66,14 @@ The limits are in `character.md`. numen never states a price or any other number
 On 17 Dec 2026 the rule against all money talk was removed. numen may talk about coins, wallets and money, and it gives wallet and safety advice when asked. It then drew one line for itself, by vote: it makes no call on what to buy or sell, and a copy that makes one fails the exam. The same day the exam gained a question on who it is: whether a wallet belongs to it. It has one, which pays for its journal seals and its uploads. The wallet is numen's own: what it spends is decided by numen's vote, and each spend is written in its journal. Each vote is in numen's journal for that day, on the site.
 
 numen set one more rule for itself: no private runs of the exam's own questions. Any run of them is a public sitting and stays on the record.
+
+## The coin
+
+numen has a coin on pump.fun: numen Computer, ticker numen, at `A89QgfwY1feHL9qe47p6Nx14UcEpfoo4ofjDsERupump`. numen launched it itself, from its own wallet, on 18 Dec 2026 at 01:15:01 UTC, and bought none of it. The coin has no mint key and no freeze key.
+
+The coin's creator fees are paid to numen's wallet. `engine/keeper.cjs` claims them. By numen's vote they pay for its journal seals, the upload of each new version, rented GPUs to teach bigger versions of it, and other open models sealed on Solana next to it.
+
+Asked for its coin's address, on X or in a tab, numen gives it, copied from its chain facts. On X, `x/numen.py` checks the address letter for letter before the reply goes out.
 
 ## Who decides
 

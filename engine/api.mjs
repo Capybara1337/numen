@@ -5,6 +5,7 @@
 //   GET  /api/journal             the journal's days; /api/journal/<YYYY-MM-DD> or /latest, one day's entries
 //   GET  /api/memory?q=<text>     journal lines that share words with what a visitor wrote
 //   GET  /api/loop?after=<n>      the loop's posts after post n
+//   GET  /api/loop?page=<n>&per=<k>   one page of the loop, with the count of pages and posts
 //   POST /api/log                 one exchange from a tab, kept privately for the journal writer
 //   POST /api/loop/push           a loop post from the loop runner (Bearer token in ETC/loop.token)
 //   GET  /api/engine              the engine's own state: the coin's fees, the wallet, the carrier, the shelf with progress
@@ -20,7 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { STATE, CODE, rpcUrl, loadConfig, loadShelf, readJson, log } from './lib/env.mjs';
 import { PIECE, modelAddress, shelfAddress, b58encode, b64decode } from './lib/format.mjs';
-import { numenState, journalDays, journalDay, memory, logChat, loopAfter, loopPush, readBody, TOO_BIG } from './mind.mjs';
+import { numenState, journalDays, journalDay, memory, logChat, loopAfter, loopPage, loopPush, readBody, TOO_BIG } from './mind.mjs';
 
 const PORT = Number(process.env.NUMEN_API_PORT || 8660);
 const SITE = process.env.NUMEN_SITE_DIR || '';
@@ -77,7 +78,7 @@ function buildState() {
       tab: m.bytes <= TAB_MAX_BYTES };   // small enough to run inside a browser tab
   });
   return { t: Date.now(), piece: PIECE,
-    coin: { mint: c.mint, live: keeper.live ?? chain.mintLive ?? false, split: keeper.split ?? null, dueLamports: keeper.due ?? null, claimedLamports: keeper.claimedLamports || 0, projectLamports: keeper.othersLamports || 0, claims: keeper.claims || 0, lastClaim: keeper.lastClaim || null, keeper: keeper.state || 'off', keeperAt: keeper.t || null },
+    coin: { mint: c.mint, live: keeper.live ?? chain.mintLive ?? false, creator: keeper.creator ?? null, holders: keeper.holders ?? null, split: keeper.split ?? null, dueLamports: keeper.due ?? null, claimedLamports: keeper.claimedLamports || 0, projectLamports: keeper.othersLamports || 0, claims: keeper.claims || 0, lastClaim: keeper.lastClaim || null, keeper: keeper.state || 'off', keeperAt: keeper.t || null },
     wallet: { address: c.uploader, balanceLamports: chain.balance ?? keeper.balance ?? null },
     project: (c.project || ADDR.project) ? { address: c.project || ADDR.project, bps: c.projectBps ?? ADDR.projectBps ?? 1000 } : null,   // the share of the fees that pays for the RPC and the server
     carrier: { address: c.carrier, shelf: SHELF, onChain: chain.carrier ? chain.carrier.onChain : null, changeKey: chain.carrier ? chain.carrier.changeKey ?? null : null, programData: chain.programData },
@@ -183,7 +184,7 @@ http.createServer((req, res) => {
     let j = p.match(/^\/api\/journal\/(latest|\d{4}-\d{2}-\d{2})$/);
     if (j) return json(200, journalDay(j[1]));
     if (p === '/api/memory') return json(200, memory((url.searchParams.get('q') || '').slice(0, 400)));
-    if (p === '/api/loop') return json(200, loopAfter(url.searchParams.get('after')));
+    if (p === '/api/loop') { const q = url.searchParams; return json(200, q.has('page') || q.has('per') ? loopPage(q.get('page'), q.get('per'), q.get('from')) : loopAfter(q.get('after'))); }
     if (p === '/api/ledger') return json(200, ledgerTail());
     let m = p.match(/^\/api\/wall\/([^/]+)$/);
     if (m) { if (!B58.test(m[1])) return json(400, { error: 'bad address' }); const w = wall(m[1]); if (!w) return json(404, { error: 'no such model yet' });

@@ -28,8 +28,11 @@ function Teacher-Up { try { return (Invoke-RestMethod -TimeoutSec 2 http://127.0
 function Start-Teacher($tag) {
   if (Teacher-Up) { return $true }
   if (-not (Running 'llama-server.exe' 'Qwen3\.8-27B')) {
-    # 6 slots of 4096 (was 8): less of the card's 24 GB, after the driver resets of 16 Dec (see Keep-Teacher)
-    $a = "-m `"$big\models\Qwen3.8-27B-UD-Q4_K_M.gguf`" -ngl 999 -fa on -ctk q8_0 -ctv q8_0 -c 24576 -np 6 --jinja --host 127.0.0.1 --port 8790 --no-webui --metrics --load-mode none"
+    # 4 slots of 6144, the same 24576 in all (so the same share of the card's 24 GB; it was 8 slots, then 6 of 4096 after
+    # the driver resets of 16 Dec, see Keep-Teacher). 17 Dec 2026: at 4096 a request, the judge's rules, the character
+    # file, numen's facts and its memories filled a request to the last token once its facts held a coin, and the
+    # judge's verdict came back cut off (measured: up to 4,504 tokens in the worst case).
+    $a = "-m `"$big\models\Qwen3.8-27B-UD-Q4_K_M.gguf`" -ngl 999 -fa on -ctk q8_0 -ctv q8_0 -c 24576 -np 4 --jinja --host 127.0.0.1 --port 8790 --no-webui --metrics --load-mode none"
     $t = Start-Process -FilePath "$big\llama.cpp\bin\llama-server.exe" -ArgumentList $a -WindowStyle Hidden `
       -RedirectStandardOutput "$logs\teacher $tag.out" -RedirectStandardError "$logs\teacher $tag.err" -PassThru
     Note "teacher pid $($t.Id)"

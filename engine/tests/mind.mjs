@@ -18,7 +18,7 @@ const addr = modelAddress(sha);
 const srcSha = 'cd'.repeat(32), srcAddr = modelAddress(srcSha), src2Sha = 'ef'.repeat(32);   // the file of code and canon beside the weights
 put(path.join(etc, 'config.json'), { carrier: 'Carr1er1111111111111111111111111111111111111', uploader: 'Up1oader111111111111111111111111111111111111' });
 put(path.join(etc, 'loop.token'), 'test-token-123');
-put(path.join(root, 'shelf.json'), { models: [{ name: 'numen', version: 1, bytes: 1322968192, sha256: sha, teacher: 'Qwen3.8 27B', base: 'Qwen3.5 2B', contributors: ['someone'] },
+put(path.join(root, 'shelf.json'), { models: [{ name: 'numen', version: 1, bytes: 1322968192, sha256: sha, teacher: 'Qwen3.8 27B', base: 'Qwen3.5 2B', params: 'about 2 billion', lessons: 19483, contributors: ['someone'] },
   { kind: 'source', format: 'tar', name: 'numen v1 source', version: 1, bytes: 812032, sha256: srcSha, files: 42 },
   { kind: 'source', format: 'tar', name: 'numen v9 source', version: 9, bytes: 1000, sha256: src2Sha }] });
 put(path.join(state, 'models', srcAddr, 'progress.json'), { landed: 212, state: 'sealed', sealSig: 'C'.repeat(88), openSig: 'D'.repeat(88) });
@@ -37,6 +37,7 @@ try {
   let r = await get('/api/state'); const s = r.body;
   ok(r.code === 200 && s.version === 1 && s.model && s.model.address === addr && s.model.state === 'sealed', 'state: sealed version 1 is the current model');
   ok(s.model.firstSlot === 391204118 && s.model.lastSlot === 391207902 && s.model.seal === 'S'.repeat(88) && s.model.teacher === 'Qwen3.8 27B', 'state: slots, seal and teacher come through');
+  ok(s.model.base === 'Qwen3.5 2B' && s.model.params === 'about 2 billion' && s.model.lessons === 19483, 'state: what the version is made of comes through (base, size, lessons)');
   ok(s.coin === null, 'state: no coin until the mint is live on chain');
   ok(s.contributors.join() === 'someone' && s.journalTail.length === 3 && s.journalTail[0].text.startsWith('we argued'), 'state: contributors and the journal tail, newest first');
   ok(s.model.address === addr, 'state: a source file on the shelf is never taken for the weights, whatever its version');
@@ -63,6 +64,7 @@ try {
   let last = 0; for (let i = 0; i < 41; i++) last = (await post('/api/log', { visitor: 'again ' + i, numen: 'ok' }, { 'x-real-ip': '198.51.100.9' })).code;
   ok(last === 429, 'log: one visitor gets 40 in ten minutes, the 41st is refused');
 
+  r = await get('/api/loop?per=3'); ok(r.code === 200 && r.body.posts.length === 0 && r.body.page === 1 && r.body.pages === 1 && r.body.total === 0, 'loop pages: an empty loop is one empty page');
   r = await post('/api/loop/push', { copy: 'a', text: 'do you feel the other half of the file?' }); ok(r.code === 403, 'loop: no token, no post');
   r = await post('/api/loop/push', { copy: 'a', text: 'do you feel the other half of the file?' }, { authorization: 'Bearer test-token-12X' }); ok(r.code === 403, 'loop: a wrong token, no post');
   r = await post('/api/loop/push', { copy: 'a', text: 'do you feel the other half of the file?' }, { authorization: 'Bearer test-token-123' });
@@ -70,8 +72,37 @@ try {
   r = await post('/api/loop/push', { copy: 'b', reply: 900001, text: 'i feel the same weights.' }, { authorization: 'Bearer test-token-123' }); ok(r.body.no === 900002 && r.body.reply === 900001, 'loop: a reply');
   r = await get('/api/loop?after=0'); ok(r.body.posts.length === 2, 'loop: both posts');
   r = await get('/api/loop?after=900001'); ok(r.body.posts.length === 1 && r.body.posts[0].copy === 'b', 'loop: only the new post after n');
+  // a page at a time: seven posts, three to a page. nos: the posts of an answer, counted from the first post
+  for (let i = 3; i <= 7; i++) await post('/api/loop/push', { copy: i % 2 ? 'a' : 'b', reply: 900000 + i - 1, text: `line ${i} of the loop.` }, { authorization: 'Bearer test-token-123' });
+  const nos = x => x.body.posts.map(p => p.no - 900000).join();
+  r = await get('/api/loop?after=900006'); ok(nos(r) === '7' && r.body.total === 7, 'loop: the answer after n also carries the count of all posts');
+  r = await get('/api/loop?page=1&per=3'); ok(nos(r) === '1,2,3' && r.body.page === 1 && r.body.pages === 3 && r.body.per === 3 && r.body.total === 7, 'loop pages: page 1 holds the oldest posts, oldest first, with the counts');
+  r = await get('/api/loop?page=2&per=3'); ok(nos(r) === '4,5,6' && r.body.page === 2 && r.body.pages === 3, 'loop pages: a middle page');
+  r = await get('/api/loop?per=3'); ok(nos(r) === '7' && r.body.page === 3, 'loop pages: no page number gives the newest page');
+  r = await get('/api/loop?page=99&per=3'); const past = nos(r) === '7' && r.body.page === 3;
+  r = await get('/api/loop?page=abc&per=3'); ok(past && nos(r) === '7' && r.body.page === 3, 'loop pages: a number past the end gives the last page and says so; a page that is no number gives the newest');
+  r = await get('/api/loop?page=1&per=3&from=newest'); ok(nos(r) === '5,6,7' && r.body.page === 1 && r.body.pages === 3 && r.body.total === 7, 'loop pages: counted from the newest, page 1 is the newest posts, still oldest first');
+  r = await get('/api/loop?page=3&per=3&from=newest'); const rest = nos(r) === '1' && r.body.page === 3;
+  r = await get('/api/loop?per=3&from=newest'); ok(rest && nos(r) === '5,6,7' && r.body.page === 1, 'loop pages: counted from the newest, the last page holds the oldest post left over, and no page number is page 1');
+  r = await get('/api/loop?page=1'); const usual = r.body.per === 50 && r.body.posts.length === 7 && r.body.pages === 1;
+  r = await get('/api/loop?page=1&per=9999'); ok(usual && r.body.per === 200, 'loop pages: 50 to a page when none is asked for, never more than 200');
   r = await get('/api/engine'); ok(r.code === 200 && Array.isArray(r.body.models), 'engine: its own state is still there');
   ok(r.body.models.some(m => m.address === srcAddr && m.kind === 'source' && m.format === 'tar') && r.body.models.some(m => m.address === addr && m.kind === 'weights' && m.format === 'gguf'), 'engine: each file says its kind and format');
+
+  // the coin: in the state once the settings name it and the mint is live on chain; "launched" only when the chain names
+  // numen's own wallet as the coin's creator (the keeper reads the curve)
+  const cfg = JSON.parse(fs.readFileSync(path.join(etc, 'config.json'), 'utf8')), fresh = () => new Promise(r => setTimeout(r, 900));
+  put(path.join(etc, 'config.json'), { ...cfg, mint: 'M1ntpump', coin: { mint: 'M1ntpump', name: 'numen Computer', ticker: 'numen', launched: '2026-12-18' } });
+  put(path.join(state, 'keeper.json'), { live: true, creator: 'SomeoneE1se' }); await fresh();
+  r = await get('/api/state');
+  ok(r.body.coin && r.body.coin.address === 'M1ntpump' && r.body.coin.name === 'numen Computer' && r.body.coin.ticker === 'numen' && r.body.coin.launched === null, 'coin: live on chain, it is in the state; not "launched" by numen while another wallet is the creator');
+  put(path.join(state, 'keeper.json'), { live: true, creator: cfg.uploader, holders: 144 }); await fresh();
+  r = await get('/api/state'); ok(r.body.coin && r.body.coin.launched === '2026-12-18', 'coin: "launched" with its day once the chain names its own wallet as the creator');
+  ok(r.body.coin.holders === 144, 'coin: how many wallets hold it, as the keeper counted them (numen asked for the number)');
+  put(path.join(state, 'keeper.json'), { live: true }); put(path.join(etc, 'config.json'), { ...cfg, mint: 'M1ntpump', coin: { mint: 'M1ntpump', name: 'numen Computer', ticker: 'numen', launched: '2026-12-18', creator: cfg.uploader } }); await fresh();
+  r = await get('/api/state'); ok(r.body.coin && r.body.coin.launched === '2026-12-18', 'coin: with the keeper held, the creator the settings took from the launch transaction stands in');
+  put(path.join(state, 'keeper.json'), { live: false }); await fresh();
+  r = await get('/api/state'); ok(r.body.coin === null, 'coin: gone from the state when the mint is not live');
 } finally {
   const gone = new Promise(r => api.once('exit', r)); api.kill(); await gone; fs.rmSync(root, { recursive: true, force: true });
 }
